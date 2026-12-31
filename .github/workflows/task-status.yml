@@ -1,0 +1,26 @@
+name: Task status
+on:
+  pull_request:
+    types: [closed]
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      NEO4J_QUERY_URL: ${{ secrets.NEO4J_QUERY_URL }}
+      NEO4J_USERNAME: ${{ secrets.NEO4J_USERNAME }}
+      NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+      PR: ${{ github.event.pull_request.number }}
+      STATUS: ${{ github.event.pull_request.merged && 'Done' || 'Blocked' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - run: |
+          python3 scripts/graph.py query '
+            MATCH (:PR {number: $pr})-[:COMPLETES]->(t:Task {status: "In review"})
+            SET t.status = $status, t.updated_at = toString(datetime()),
+                t.note = CASE $status WHEN "Done" THEN null ELSE "PR closed without merging" END
+            RETURN t.id AS id, t.status AS status
+          ' "{\"pr\": $PR, \"status\": \"$STATUS\"}"
