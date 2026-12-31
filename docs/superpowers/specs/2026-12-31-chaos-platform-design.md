@@ -124,13 +124,25 @@ default.
   3 = continuous pause.
 - Service termination: 3 = SIGTERM with restart policy intact, 5 = SIGKILL with
   restart suspended for the fault duration. Not available below 3.
-- Resource contention: CPU quota remaining 1 = 75%, 2 = 50%, 3 = 25%,
-  4 = 10%, 5 = 5%.
+- CPU contention: quota remaining 1 = 75%, 2 = 50%, 3 = 25%, 4 = 10%, 5 = 5%.
+- Memory contention: limit remaining 1 = 75%, 2 = 50%, 3 = 25%, 4 = 10%,
+  5 = 5% of the original limit.
 
 **Safety timing (F17).** Guard conditions evaluate every **5s**. An emergency
 stop is acknowledged by the API within **1s** and every injected fault is
 restored within **10s** of the request. Recovery verification polls every 10s
 with a 300s timeout.
+
+**Guard conditions.** Guards concern **collateral damage to non-target
+services**, plus a duration watchdog. A breach on the target service itself is
+the experiment working, not a failure, and must not abort. Defaults,
+configurable per experiment, read from Prometheus:
+
+- any non-target service error rate above **25%** over a 30s window
+- any non-target service p95 latency above **10x** its baseline
+- any non-target service unhealthy for more than **60s**
+- gateway success rate below **50%** over a 30s window
+- the experiment exceeding its configured duration by more than **30s**
 
 ## 9. Safety and the control plane (resolves F1, F5, F8, F14)
 
@@ -149,6 +161,16 @@ with a 300s timeout.
 - Operator/viewer role split; per-endpoint rate limits, tightest on injection
   and emergency stop; every control action written to the safety-event log with
   its actor.
+- **Single ownership, to remove the duplication the task review found.** The
+  safety-event model and its append API belong to task 2; tasks 19 and 44 are
+  its only writers — 19 for run-scoped safety decisions, 44 for control-plane
+  audit entries. The socket proxy and its method allowlist belong to task 44;
+  task 13 consumes it and asserts only that the backend has no socket mounted.
+- **No experiment queue.** A run whose target is already leased is **refused at
+  submission** with the lease holder named, not queued. A queue would need
+  scheduling, fairness and cancellation semantics that a single-operator
+  platform does not justify, and the problem statement asks for a concurrency
+  limit, which refusal satisfies.
 - **Emergency stop is built early and independently of the orchestrator**
   (F6). Its only true prerequisites are the injection ledger and the state
   machine; it must work when the state machine is wrong.
@@ -186,46 +208,82 @@ with a 300s timeout.
   Migrations and generated files excluded.
 - Frontend: Vitest coverage threshold 80% on components and hooks.
 - The AI boundary regression suite runs in CI on every push.
-- `make test` runs both suites and the coverage gates.
+- **Browser end-to-end suite (Playwright)** over the critical flows: build an
+  experiment, submit it, follow the live run, emergency stop, open the report.
+  Headless in CI, wired into the test command.
+- `make test` runs both suites, the coverage gates and the E2E suite.
 
-## 13. Intended task-graph changes (NOT YET APPLIED)
+## 13. Task graph as applied
 
-New tasks:
+53 tasks, 132 dependencies, acyclic, all unclaimed. Neo4j is the source of
+truth; this section records what changed and why, not a second copy of it.
 
-- **43. Traffic driver** — load generator with steady/burst/idle profiles,
-  pinned to experiment stages, recorded in the run record. Depends on 4.
-  **Must precede 8, 26, 27 and 28**, which cannot produce verdicts without it.
-- **44. Control-plane auth, authz and socket proxy** — section 9. Depends on 3.
-  Must precede 13, so no raw-socket version is ever written.
-- **45. Golden telemetry fixtures and offline harness** — recorded backend
-  responses for a known fault, replayable through the same query clients, with
-  expected comparator/hypothesis/impact outputs committed as goldens.
-- **46. Active and queued experiments console** — in-flight, queued and recent
-  runs with status, target, stage, elapsed time and per-row emergency stop.
-  Closes MVP item 6. Depends on 22 and 36.
-- **47. Tempo and Loki depth** — split out of tasks 5 and 23, which cover
-  Collector + Prometheus in the spine.
-- **48. Demo reset and rehearsal** — **the last task**, limited as instructed
-  to a reset command and a script that runs the demo N times and prints the
-  pass rate. Nothing else.
+**Tasks added beyond the original 42:**
 
-Edits to existing tasks: coverage threshold on 1; two Postgres instances and
-per-service timeout/fallback behaviour on 4; split 5 and 23; severity mapping
-on 12; socket-proxy access model on 13; inverse-operation acceptance on 16;
-platform-container exclusion and per-target lease on 17; 5s guard interval on
-18; re-point 19 to depend on 16 and 20, with the 1s/10s bounds; health
-endpoint and model assigned to 24; significance rule on 26; AI optionality and
-diff exclusion on 29, 30, 31 and 35; service-to-service proxying on 6 and 14
-(F13), so network faults are not limited to dependency edges.
+- **43 Traffic driver** — load generator with steady/burst/idle profiles and a
+  profile-control API. Depends on 2, 4. It does not drive stage boundaries;
+  task 20 selects the profile per stage and records it in the run record. This
+  split exists because wiring 43 to 20 directly created the cycle
+  16 -> 14 -> 43 -> 20 -> 16.
+- **44 Control-plane auth, authz and socket proxy** — section 9. Depends on
+  2, 3, and is a dependency of 13, so no raw-socket version is ever the easy
+  path.
+- **45 Golden telemetry fixtures and offline harness** — depends on 23, 43, 47;
+  gates 26, which is what makes the harness load-bearing rather than optional.
+- **46 Active experiments console** — depends on 19, 22, 36, 52. Surfaces
+  lease refusals; no queue.
+- **47 Tempo and Loki depth** — split out of 5 and 23. Depended on by 8, 25
+  and 45, so nothing that reads traces or logs can be claimed before it exists.
+- **48 Demo reset command** — depends on 6, 13, 16. In the spine, so every
+  manual test and every demo from the first one starts from a known state.
+- **49 Demo rehearsal script** — depends on 41, 48, 50. The last task.
+- **50 Browser end-to-end suite** — depends on 38, 39, 40, 46.
+- **51 Async and queue-depth evidence** — Redis Streams queue depth, consumer
+  lag and processing rate, so the async cascade case produces a verdict rather
+  than silence. Depends on 4, 26; depended on by 28.
+- **52 Frontend authentication and roles** — token handling and the
+  operator/viewer split in the UI. Depends on 36, 44; depended on by 38, 39,
+  46, 53.
+- **53 Minimal run view** — the thin live view: timeline, stage markers,
+  latency and error charts, emergency stop, no impact overlay. Depends on
+  19, 24, 36, 52. **This is the spine's demoable deliverable.** Task 39 is now
+  its depth pass, adding the affected-components overlay from task 28.
+
+**Dependency corrections from the task review:**
+
+- **16 no longer depends on 15; 15 now depends on 16.** The ledger must not sit
+  behind the adapter the cut list sacrifices first, and 15 restores original
+  limits *from* the ledger's pre-injection state, so the edge ran backwards.
+- 41 and 42 now require 28 and 34 — the tasks their own acceptance asserts.
+- 14 and 15 depend on 23 and 43: their acceptance measures latency and CPU
+  throttling, neither observable without metrics and load.
+- 18 depends on 23, since real guards read live signals.
+- 36 and 37 depend on 24 (which owns the health endpoint); 37 and 39 on 28.
+- 30 depends on 22, which it reads run history from.
+- Task 6 now asserts that proxies leave span peer attribution unchanged.
+  Without it, routing service-to-service hops through Toxiproxy would make
+  task 8 discover proxy hops as services.
+- Task 24's thin pass no longer claims log sampling; that moved to 47.
 
 ## 14. Sequence
 
-- **Weeks 1–3, spine:** 1, 3, 44, 2, 4, 43, 12, 13, 16, 17, 20, 19, 22, 36,
-  thin 5/23/24, plain 39, plain 34. Ends demoable.
-- **Weeks 4–6, evidence:** 45, 6, 14, 7, 8, 9, 47, 25, 26, 37.
-- **Weeks 7–9, judgement:** 10, 11, 27, 28, 33, 29, 30, 31, 32, 38, 46.
-- **Weeks 10–12, hardening:** 15, 18, 21, 35, 40, 41, 48, 42, then rehearsal
-  until the pass rate holds.
+Derived from the graph, not asserted over it.
+
+- **Spine, 24 tasks** — 1, 3, 2, 44, 4, 43, 12, 13, 16, 17, 11, 10, 20, 19,
+  22, 5, 23, 24, 6, 14, 36, 52, 53, 48. Ends with a demoable run: inject a
+  fault, watch latency or error rate move, stop it, verify recovery, reset.
+  No report and no impact overlay at this point — both legitimately require the
+  evaluation engines.
+- **Then, in dependency layers:** 7, 15, 18, 21, 29, 46, 47 — then 8, 25, 45 —
+  then 9, 26 — then 27, 30, 33, 51 — then 28, 38 — then 31, 37, 39 — then
+  32, 34 — then 35, 41 — then 40, 42 — then 50 — then 49.
+
+**Honest arithmetic, which the earlier week-by-week sequence hid.** The spine
+is 24 tasks, not the dozen the week-3 target implied. At four tasks a week the
+first demo lands near **week 6**, and all 53 need about **five a week** to
+finish inside twelve weeks. That is achievable but leaves little slack for the
+rehearsal loop the success criterion depends on. Treat week 6 as the demoable
+milestone and protect it.
 
 ## 15. What is left to the builder
 
@@ -236,9 +294,15 @@ choose.
 
 ## 16. Risks carried
 
-- Rework: the thin 5/23/24/34/39 get rewritten once. Accepted as the price of a
-  demo at week 3.
-- For roughly a month the system genuinely looks like a wrapper. The depth
-  passes are real tasks, which is what keeps that temporary.
-- 48 tasks in 12 weeks solo is about four a week. If week 6 slips, cut 15, 35
-  and 40 — never 16, 21, 29 or 32.
+- Rework is real but now owned: 5 and 23 deepen via 47, 53 deepens via 39,
+  24's logs arrive with 47. No depth pass is left as an intention.
+- For roughly the first month the system genuinely looks like a wrapper. The
+  depth passes are tasks, which is what keeps that temporary.
+- 53 tasks in twelve weeks solo is about five a week, and tasks 4, 13, 16, 20,
+  26 and 34 are each multi-day. Task 4 is the oversized one the review
+  flagged and is still a single task; split it if week 2 slips.
+- **Revised cut list.** If the schedule slips, cut 15, 35 and 37 — all three
+  are depended on by nothing. Cutting 40 also requires re-pointing or cutting
+  50, which depends on it. Never cut 16, 21, 29 or 32.
+- The longest dependency chain is 18 deep and front-loaded, so a slip in the
+  spine propagates further than a slip after it.
