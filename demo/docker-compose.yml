@@ -167,6 +167,19 @@ services:
       demo-redis:
         condition: service_healthy
 
+  traffic:
+    <<: *service
+    container_name: chaos-demo-traffic
+    environment:
+      <<: *otlp
+      DEMO_SERVICE: traffic
+      DEMO_GATEWAY_URL: http://gateway:8000
+    ports:
+      - "${DEMO_BIND_ADDRESS:-127.0.0.1}:${DEMO_TRAFFIC_PORT:-18084}:8000"
+    depends_on:
+      gateway:
+        condition: service_started
+
 networks:
   demo:
     name: chaos-demo-net
