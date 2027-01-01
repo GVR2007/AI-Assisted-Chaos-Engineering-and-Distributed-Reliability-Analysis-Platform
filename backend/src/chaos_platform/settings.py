@@ -167,7 +167,13 @@ class Settings(BaseSettings):
             raise ValueError(f"must be a PostgreSQL DSN, one of {schemes}")
         # A scheme alone satisfied the prefix check, so a DSN with no host or
         # database booted and failed later at the first query instead.
-        parts = urlsplit(dsn)
+        try:
+            parts = urlsplit(dsn)
+        except ValueError:
+            # urlsplit quotes the whole netloc - credentials included - when it
+            # rejects one, for instance on NFKC-normalising characters. Replace
+            # the message rather than let it carry the password.
+            raise ValueError("is not a well-formed URL") from None
         if not parts.hostname:
             raise ValueError("must name a host")
         if not parts.path.strip("/"):

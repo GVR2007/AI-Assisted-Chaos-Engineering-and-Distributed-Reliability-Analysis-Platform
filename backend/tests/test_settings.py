@@ -931,3 +931,36 @@ def test_the_suite_passes_even_when_chaos_variables_are_exported(
 
     # Assert
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+# --- F18: the DSN parser itself must not quote the credential ---
+
+
+@pytest.mark.parametrize(
+    "dsn",
+    [
+        # Characters that NFKC-normalise to a URL delimiter make urlsplit
+        # raise, and its message quotes the whole netloc.
+        "postgresql://user:nfkc-leak-password\uff20x@localhost:5432/db",
+        "postgresql://user:nfkc-leak-password@local\u2100host:5432/db",
+    ],
+)
+def test_a_dsn_that_cannot_be_parsed_does_not_quote_the_password(
+    monkeypatch: pytest.MonkeyPatch, dsn: str
+) -> None:
+    # Arrange
+    monkeypatch.setenv("CHAOS_DATABASE_URL", dsn)
+
+    # Act
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    # Assert: the variable is named, the credential is not, anywhere.
+    rendered = "".join(
+        traceback.format_exception(
+            type(raised.value), raised.value, raised.value.__traceback__
+        )
+    )
+    assert "CHAOS_DATABASE_URL" in str(raised.value)
+    assert "nfkc-leak-password" not in str(raised.value)
+    assert "nfkc-leak-password" not in rendered
