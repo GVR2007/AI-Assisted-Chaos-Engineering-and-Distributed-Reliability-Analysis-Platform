@@ -17,6 +17,12 @@ CREATE TABLE IF NOT EXISTS orders (
     amount_cents  INTEGER NOT NULL CHECK (amount_cents >= 0),
     -- The trace that created the row, so a run's evidence links to its orders.
     trace_id      TEXT NOT NULL DEFAULT '',
+    -- What became of this order's payment: pending until the publish has been
+    -- attempted, then queued, unqueued or unknown. An order whose payment
+    -- never reached the broker is findable by this column alone, which is
+    -- what lets the outbox sweep recover it.
+    payment_status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (payment_status IN ('pending', 'queued', 'unqueued', 'unknown')),
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -29,6 +35,9 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 
 CREATE INDEX IF NOT EXISTS orders_trace_id_idx ON orders (trace_id);
+-- The outbox sweep reads only the unsettled ones, which are the rare case.
+CREATE INDEX IF NOT EXISTS orders_unsettled_payment_idx ON orders (created_at)
+    WHERE payment_status <> 'queued';
 CREATE INDEX IF NOT EXISTS payments_trace_id_idx ON payments (trace_id);
 
 INSERT INTO stock (sku, quantity) VALUES

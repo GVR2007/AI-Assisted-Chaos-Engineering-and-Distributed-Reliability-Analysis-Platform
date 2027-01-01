@@ -27,7 +27,9 @@ async def test_inserting_an_order_sends_the_trace_id_with_the_row() -> None:
     method, query, args = pool.calls[0]
     assert method == "execute"
     assert "INSERT INTO orders" in query
-    assert args == ("abc", "demo-widget", 2, 1999, "f" * 32)
+    # The row starts at `pending`: the publish has not been tried yet, so a
+    # crash before it leaves a row the outbox sweep recovers (issue #12).
+    assert args == ("abc", "demo-widget", 2, 1999, "f" * 32, "pending")
 
 
 async def test_fetching_a_missing_order_returns_none() -> None:

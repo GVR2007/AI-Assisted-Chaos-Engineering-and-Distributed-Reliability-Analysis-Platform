@@ -18,11 +18,13 @@ class FakePool:
         self,
         *,
         row: Any = None,
+        rows: list[Any] | None = None,
         value: Any = None,
         error: BaseException | None = None,
         delay: float = 0.0,
     ) -> None:
         self.row = row
+        self.rows = [] if rows is None else rows
         self.value = value
         self.error = error
         self.delay = delay
@@ -34,13 +36,20 @@ class FakePool:
             await asyncio.sleep(self.delay)
         if self.error is not None:
             raise self.error
-        return {"fetchrow": self.row, "fetchval": self.value}.get(method, "OK")
+        return {
+            "fetchrow": self.row,
+            "fetchval": self.value,
+            "fetch": self.rows,
+        }.get(method, "OK")
 
     async def fetchrow(self, query: str, *args: Any) -> Any:
         return await self._answer("fetchrow", query, args)
 
     async def fetchval(self, query: str, *args: Any) -> Any:
         return await self._answer("fetchval", query, args)
+
+    async def fetch(self, query: str, *args: Any) -> Any:
+        return await self._answer("fetch", query, args)
 
     async def execute(self, query: str, *args: Any) -> Any:
         return await self._answer("execute", query, args)

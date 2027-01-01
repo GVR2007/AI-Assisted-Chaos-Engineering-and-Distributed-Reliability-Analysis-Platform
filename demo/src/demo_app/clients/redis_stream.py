@@ -13,12 +13,13 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Any, Protocol
 
 from opentelemetry import trace
 
 from ..config import PAYMENTS_GROUP, PAYMENTS_STREAM
-from ..errors import DependencyError, DependencyUnavailable
+from ..errors import DependencyError, DependencyTimeout, DependencyUnavailable
 from ..execute import call_with_policy
 from ..policies import HopPolicy
 from ..telemetry import extract_trace_context, inject_trace_context
@@ -40,6 +41,9 @@ RECLAIM_START_ID = "0-0"
 # demo cache runs without persistence, so a restart drops the group and every
 # read fails this way until something recreates it (issue #11).
 GROUP_MISSING_MARKER = "NOGROUP"
+
+# How many unsettled orders one outbox sweep republishes.
+OUTBOX_BATCH = 50
 GROUP_EXISTS_MARKER = "BUSYGROUP"
 
 
@@ -79,6 +83,45 @@ class StreamRedisLike(Protocol):
     async def xpending(self, name: str, groupname: str) -> Any: ...
 
 
+class PublishOutcome(StrEnum):
+    """What became of one attempt to hand a payment to the broker.
+
+    The distinction matters: with the cache *stopped* nothing is ever
+    delivered, but with the cache *paused* the call times out and the message
+    is in the stream once it is unpaused. Calling both "not queued" would
+    either lose a payment or duplicate one (issue #12).
+    """
+
+    QUEUED = "queued"
+    """The broker took it and named it."""
+
+    REFUSED = "unqueued"
+    """The broker answered, refusing. Nothing was delivered."""
+
+    UNKNOWN = "unknown"
+    """The clock ran out. It may or may not have landed."""
+
+
+@dataclass(frozen=True, slots=True)
+class PublishResult:
+    """The outcome of a publish, and the message id when there is one."""
+
+    outcome: PublishOutcome
+    message_id: str | None = None
+
+    @property
+    def queued(self) -> bool:
+        return self.outcome is PublishOutcome.QUEUED
+
+
+#: Outcomes an outbox sweep should try again. UNKNOWN is included because the
+#: payments table dedupes on order_id, so a message that did land is recorded
+#: once however many times it is sent.
+RETRYABLE_OUTCOMES: frozenset[PublishOutcome] = frozenset(
+    {PublishOutcome.REFUSED, PublishOutcome.UNKNOWN}
+)
+
+
 @dataclass(frozen=True, slots=True)
 class PaymentRequest:
     """One payment asked for by the orders service."""
@@ -115,11 +158,13 @@ class PaymentsPublisher:
     def policy(self) -> HopPolicy:
         return self._policy
 
-    async def publish(self, request: PaymentRequest) -> str | None:
-        """Return the message id, or ``None`` when the broker would not take it.
+    async def publish(self, request: PaymentRequest) -> PublishResult:
+        """Hand the payment to the broker and report what became of it.
 
         The failure is recorded and returned, never raised: this hop's failure
-        mode is backpressure, so the order still succeeds.
+        mode is backpressure, so the order still succeeds. A timeout is
+        reported as UNKNOWN rather than REFUSED, because a paused cache times
+        the call out and still has the message afterwards.
         """
 
         async def attempt() -> Any:
@@ -130,17 +175,25 @@ class PaymentsPublisher:
                     maxlen=STREAM_MAX_LENGTH,
                     approximate=True,
                 )
+            except DependencyError:
+                raise
             except Exception as exc:  # noqa: BLE001 - driver errors vary by client
                 raise DependencyUnavailable(self._policy.name, str(exc)) from exc
 
         try:
             message_id = await call_with_policy(self._policy, attempt)
+        except DependencyTimeout as exc:
+            logger.warning(
+                "payment publish timed out, delivery unknown, order proceeds: %s",
+                exc.detail,
+            )
+            return PublishResult(PublishOutcome.UNKNOWN)
         except DependencyError as exc:
             logger.warning(
-                "payment publish failed, order proceeds: %s", exc.detail
+                "payment publish refused, order proceeds: %s", exc.detail
             )
-            return None
-        return _as_text(message_id)
+            return PublishResult(PublishOutcome.REFUSED)
+        return PublishResult(PublishOutcome.QUEUED, _as_text(message_id))
 
 
 class PaymentsConsumer:
@@ -279,3 +332,33 @@ def _as_text(value: Any) -> str:
 
 def _decode_fields(fields: Any) -> dict[str, str]:
     return {_as_text(key): _as_text(value) for key, value in dict(fields).items()}
+
+
+async def republish_unsettled(
+    repository: Any, publisher: PaymentsPublisher, limit: int = OUTBOX_BATCH
+) -> int:
+    """Send again every payment an order recorded as not settled.
+
+    The outbox half of issue #12. A refused publish used to vanish: no
+    outbox, no retry, no reconciliation, and nothing on the order row to find
+    it by. A send that fails again leaves the row untouched, so the next
+    sweep picks it up rather than marking it done.
+    """
+    unsettled = await repository.unsettled_orders(limit)
+    republished = 0
+    for order in unsettled:
+        result = await publisher.publish(
+            PaymentRequest(
+                order_id=str(order["order_id"]),
+                amount_cents=int(order["amount_cents"]),
+            )
+        )
+        if not result.queued:
+            continue
+        await repository.set_payment_status(
+            str(order["order_id"]), PublishOutcome.QUEUED
+        )
+        republished += 1
+    if republished:
+        logger.info("republished %d unsettled payment(s)", republished)
+    return republished

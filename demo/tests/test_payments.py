@@ -35,19 +35,25 @@ async def test_publishing_carries_the_trace_context_in_the_message() -> None:
     publisher = PaymentsPublisher(redis, ORDERS_TO_PAYMENTS)
 
     # Act
-    message_id = await publisher.publish(REQUEST)
+    result = await publisher.publish(REQUEST)
 
     # Assert
-    assert message_id == "1-0"
+    assert result.queued
+    assert result.message_id == "1-0"
     fields = redis.stream[0][1]
     assert fields["order_id"] == "order-1"
     assert fields["amount_cents"] == "1999"
 
 
-async def test_a_refused_publish_returns_none_rather_than_raising() -> None:
-    publisher = PaymentsPublisher(FakeRedis(error=ConnectionError("down")), ORDERS_TO_PAYMENTS)
+async def test_a_refused_publish_is_reported_rather_than_raised() -> None:
+    publisher = PaymentsPublisher(
+        FakeRedis(error=ConnectionError("down")), ORDERS_TO_PAYMENTS
+    )
 
-    assert await publisher.publish(REQUEST) is None
+    result = await publisher.publish(REQUEST)
+
+    assert not result.queued
+    assert result.message_id is None
 
 
 def test_the_publisher_exposes_the_policy_it_enforces() -> None:

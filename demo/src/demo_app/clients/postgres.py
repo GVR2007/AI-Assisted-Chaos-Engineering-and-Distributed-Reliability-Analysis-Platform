@@ -15,6 +15,12 @@ from ..errors import DependencyUnavailable
 from ..execute import call_with_policy
 from ..policies import HopPolicy
 
+# The payment status an order carries until its publish has been attempted.
+PAYMENT_PENDING = "pending"
+#: Statuses an outbox sweep should try again. Kept here, beside the query that
+#: reads them, so the two cannot drift apart.
+UNSETTLED_PAYMENT_STATUSES: tuple[str, ...] = (PAYMENT_PENDING, "unqueued", "unknown")
+
 # Raised by asyncpg for protocol-level problems; OSError covers the socket.
 try:  # pragma: no cover - exercised only where asyncpg is installed
     from asyncpg import PostgresError
@@ -30,6 +36,8 @@ class PoolLike(Protocol):
     async def fetchrow(self, query: str, *args: Any) -> Any: ...
 
     async def fetchval(self, query: str, *args: Any) -> Any: ...
+
+    async def fetch(self, query: str, *args: Any) -> Any: ...
 
     async def execute(self, query: str, *args: Any) -> Any: ...
 
@@ -59,20 +67,59 @@ class OrderRepository(PostgresGateway):
     """The orders service's own table."""
 
     async def insert_order(
-        self, order_id: str, sku: str, quantity: int, amount_cents: int, trace_id: str
+        self,
+        order_id: str,
+        sku: str,
+        quantity: int,
+        amount_cents: int,
+        trace_id: str,
+        payment_status: str = PAYMENT_PENDING,
     ) -> None:
         async def operation(pool: PoolLike) -> Any:
             return await pool.execute(
-                "INSERT INTO orders (order_id, sku, quantity, amount_cents, trace_id)"
-                " VALUES ($1, $2, $3, $4, $5)",
+                "INSERT INTO orders"
+                " (order_id, sku, quantity, amount_cents, trace_id, payment_status)"
+                " VALUES ($1, $2, $3, $4, $5, $6)",
                 order_id,
                 sku,
                 quantity,
                 amount_cents,
                 trace_id,
+                payment_status,
             )
 
         await self.run(operation)
+
+    async def set_payment_status(self, order_id: str, payment_status: str) -> None:
+        """Record what became of this order's payment.
+
+        Without this the row said nothing about a payment that never reached
+        the broker, so no sweep could ever find it again (issue #12).
+        """
+
+        async def operation(pool: PoolLike) -> Any:
+            return await pool.execute(
+                "UPDATE orders SET payment_status = $2 WHERE order_id = $1",
+                order_id,
+                payment_status,
+            )
+
+        await self.run(operation)
+
+    async def unsettled_orders(self, limit: int) -> list[dict[str, Any]]:
+        """Orders whose payment is not known to have been queued."""
+
+        async def operation(pool: PoolLike) -> Any:
+            return await pool.fetch(
+                "SELECT order_id, amount_cents FROM orders"
+                " WHERE payment_status = ANY($1::text[])"
+                " ORDER BY created_at LIMIT $2",
+                list(UNSETTLED_PAYMENT_STATUSES),
+                limit,
+            )
+
+        rows = await self.run(operation)
+        return [dict(row) for row in rows or []]
 
     async def fetch_order(self, order_id: str) -> dict[str, Any] | None:
         async def operation(pool: PoolLike) -> Any:
