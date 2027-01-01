@@ -43,6 +43,22 @@ def optional(name: str, default: str, environ: dict[str, str] | None = None) -> 
     return value or default
 
 
+# This package exports OTLP over **HTTP**. An endpoint with no scheme, or the
+# gRPC port, silently exports into nothing, so both are refused at load.
+OTLP_ENDPOINT_ENV = "OTEL_EXPORTER_OTLP_ENDPOINT"
+OTLP_REQUIRED_SCHEMES: tuple[str, ...] = ("http://", "https://")
+
+LOG_LEVEL_ENV = "DEMO_LOG_LEVEL"
+DEFAULT_LOG_LEVEL = "INFO"
+LOG_LEVEL_NAMES: tuple[str, ...] = (
+    "DEBUG",
+    "INFO",
+    "WARNING",
+    "ERROR",
+    "CRITICAL",
+)
+
+
 @dataclass(frozen=True, slots=True)
 class TelemetrySettings:
     """Where telemetry goes. An unset endpoint disables export entirely."""
@@ -50,18 +66,32 @@ class TelemetrySettings:
     service_name: str
     otlp_endpoint: str | None
     export_interval_millis: int
+    log_level: str = DEFAULT_LOG_LEVEL
 
     @classmethod
     def from_env(
         cls, service_name: str, environ: dict[str, str] | None = None
     ) -> TelemetrySettings:
-        endpoint = optional("OTEL_EXPORTER_OTLP_ENDPOINT", "", environ).rstrip("/")
+        endpoint = optional(OTLP_ENDPOINT_ENV, "", environ).rstrip("/")
+        if endpoint and not endpoint.startswith(OTLP_REQUIRED_SCHEMES):
+            raise ConfigError(
+                f"environment variable {OTLP_ENDPOINT_ENV} must start with one of"
+                f" {', '.join(OTLP_REQUIRED_SCHEMES)};"
+                " this exporter speaks OTLP over HTTP"
+            )
         interval = optional("DEMO_OTEL_EXPORT_INTERVAL_MILLIS", "5000", environ)
+        level = optional(LOG_LEVEL_ENV, DEFAULT_LOG_LEVEL, environ).upper()
+        if level not in LOG_LEVEL_NAMES:
+            raise ConfigError(
+                f"environment variable {LOG_LEVEL_ENV} must be one of"
+                f" {', '.join(LOG_LEVEL_NAMES)}, not {level!r}"
+            )
         return cls(
             service_name=service_name,
             otlp_endpoint=endpoint or None,
             # Section 8 fixes the SDK export interval at 5s.
             export_interval_millis=int(interval),
+            log_level=level,
         )
 
 

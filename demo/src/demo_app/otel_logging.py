@@ -9,6 +9,7 @@ trace as its spans.
 from __future__ import annotations
 
 import logging
+import sys
 from typing import Any
 
 from opentelemetry.logs import SeverityNumber
@@ -54,3 +55,25 @@ class OTelLoggingHandler(logging.Handler):
             )
         except Exception:  # noqa: BLE001 - logging must never break the caller
             self.handleError(record)
+
+
+class StderrHandler(logging.StreamHandler):
+    """A console handler that resolves ``sys.stderr`` when it emits.
+
+    ``logging.StreamHandler()`` captures the stream object at construction.
+    A process that replaces ``sys.stderr`` afterwards -- a supervisor, a test
+    runner -- then writes to a stream nobody is reading, or to a closed one.
+    Looking it up per record keeps the console output where stderr actually
+    points, which is the whole point of issue #8's fix.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(stream=sys.stderr)
+
+    @property
+    def stream(self) -> Any:
+        return sys.stderr
+
+    @stream.setter
+    def stream(self, value: Any) -> None:
+        """Ignored: the stream is always whatever ``sys.stderr`` is now."""

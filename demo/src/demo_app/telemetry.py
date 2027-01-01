@@ -27,14 +27,19 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.trace import Span
 
-from .config import TelemetrySettings
-from .otel_logging import OTelLoggingHandler
+from .config import OTLP_ENDPOINT_ENV, TelemetrySettings
+from .otel_logging import OTelLoggingHandler, StderrHandler
+
+# Named so a reconfiguration replaces it instead of stacking a duplicate.
+CONSOLE_HANDLER_NAME = "demo-console"
+CONSOLE_FORMAT = "%(asctime)s %(levelname)s %(name)s %(message)s"
 
 TRACES_PATH = "/v1/traces"
 METRICS_PATH = "/v1/metrics"
 LOGS_PATH = "/v1/logs"
 
 _configured: set[str] = set()
+_logger = logging.getLogger(__name__)
 
 
 def _resource(settings: TelemetrySettings) -> Resource:
@@ -66,6 +71,29 @@ def _install_metrics(settings: TelemetrySettings, resource: Resource) -> None:
     metrics.set_meter_provider(MeterProvider(resource=resource, metric_readers=readers))
 
 
+def _install_console_logging(settings: TelemetrySettings) -> None:
+    """Give the root logger a stderr handler, whatever OTLP is doing.
+
+    Without this the OTel handler is the only root handler once an endpoint
+    is set, which disables Python's last-resort stderr output -- so the
+    exporter's own "Failed to export" errors are written into the pipeline
+    that is failing, and a dead Collector is indistinguishable from a healthy
+    quiet service. The root level comes from configuration too, because the
+    default WARNING drops every ``logger.info`` in this package.
+    """
+    root = logging.getLogger()
+    root.setLevel(settings.log_level)
+    for handler in root.handlers:
+        if getattr(handler, "name", None) == CONSOLE_HANDLER_NAME:
+            handler.setLevel(settings.log_level)
+            return
+    handler = StderrHandler()
+    handler.name = CONSOLE_HANDLER_NAME
+    handler.setLevel(settings.log_level)
+    handler.setFormatter(logging.Formatter(CONSOLE_FORMAT))
+    root.addHandler(handler)
+
+
 def _install_logging(settings: TelemetrySettings, resource: Resource) -> None:
     provider = LoggerProvider(resource=resource)
     set_logger_provider(provider)
@@ -73,7 +101,9 @@ def _install_logging(settings: TelemetrySettings, resource: Resource) -> None:
         return
     exporter = OTLPLogExporter(endpoint=settings.otlp_endpoint + LOGS_PATH)
     provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
-    logging.getLogger().addHandler(OTelLoggingHandler(provider, level=logging.INFO))
+    logging.getLogger().addHandler(
+        OTelLoggingHandler(provider, level=logging.getLevelNamesMapping()[settings.log_level])
+    )
 
 
 def configure_telemetry(settings: TelemetrySettings) -> None:
@@ -86,9 +116,24 @@ def configure_telemetry(settings: TelemetrySettings) -> None:
         return
     _configured.add(settings.service_name)
     resource = _resource(settings)
+    # Console logging first, so anything the exporters say on the way up is
+    # visible rather than swallowed by the pipeline being set up.
+    _install_console_logging(settings)
     _install_tracing(settings, resource)
     _install_metrics(settings, resource)
     _install_logging(settings, resource)
+    if settings.otlp_endpoint:
+        _logger.info(
+            "%s: telemetry export enabled to %s",
+            settings.service_name,
+            settings.otlp_endpoint,
+        )
+    else:
+        _logger.info(
+            "%s: telemetry export disabled, %s is unset",
+            settings.service_name,
+            OTLP_ENDPOINT_ENV,
+        )
 
 
 def reset_for_tests() -> None:

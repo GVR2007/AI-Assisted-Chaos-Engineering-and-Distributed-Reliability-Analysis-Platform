@@ -14,6 +14,9 @@ x-otlp: &otlp
   # turns export off rather than leaving the services retrying a dead socket.
   OTEL_EXPORTER_OTLP_ENDPOINT: ${DEMO_OTLP_ENDPOINT:-}
   DEMO_OTEL_EXPORT_INTERVAL_MILLIS: ${DEMO_OTEL_EXPORT_INTERVAL_MILLIS:-5000}
+  # Sets the root logger level, so `docker compose logs` carries the
+  # fallback, publish-failure and consumer warnings rather than nothing.
+  DEMO_LOG_LEVEL: ${DEMO_LOG_LEVEL:-INFO}
 
 x-demo-postgres: &demo-postgres
   DEMO_POSTGRES_HOST: demo-postgres
