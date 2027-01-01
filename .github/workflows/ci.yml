@@ -16,6 +16,29 @@ jobs:
   test:
     name: Tests and coverage gates
     runs-on: ubuntu-latest
+
+    # The schema suite runs against a real Postgres, because the schema uses
+    # JSONB, a partial unique index and a plpgsql trigger. Locally the suite
+    # starts its own container; here it uses this service instead.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          # Trust authentication on an ephemeral, job-local service, so the
+          # workflow needs no password and holds no credential.
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: postgres
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      CHAOS_TEST_DATABASE_URL: postgresql+psycopg://postgres@127.0.0.1:54329/postgres
+
     steps:
       - uses: actions/checkout@v4
 

@@ -23,7 +23,7 @@ DEMO_PY := $(DEMO_VENV)/bin/python
 DEMO_STAMP := $(DEMO_VENV)/.install-stamp
 DEMO_COMPOSE := docker compose -f demo/docker-compose.yml
 
-.PHONY: help install test test-backend test-demo test-frontend build typecheck clean \
+.PHONY: help install test test-backend test-demo test-frontend build typecheck migrate clean \
 	demo-up demo-down demo-logs demo-smoke
 .DEFAULT_GOAL := help
 
@@ -60,6 +60,9 @@ test-demo: $(DEMO_STAMP) ## Run demo-app pytest with the 80% coverage gate
 
 test-frontend: $(FRONTEND_STAMP) ## Run frontend vitest with the 80% per-file thresholds
 	cd frontend && npm run test
+
+migrate: $(BACKEND_STAMP) ## Apply database migrations to CHAOS_DATABASE_URL
+	cd backend && ../$(BACKEND_PY) -m alembic upgrade head
 
 build: $(FRONTEND_STAMP) ## Build the frontend for production
 	cd frontend && npm run build
