@@ -832,8 +832,12 @@ def test_a_typo_is_warned_about_rather_than_ignored(
 def test_nothing_is_warned_about_when_every_variable_is_recognised(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    # Arrange: the baseline fixture leaves only recognised variables set.
+    # Arrange: assert about APPLICATION variables only. The test harness owns
+    # CHAOS_TEST_* and CI exports them for its Postgres service, so they are
+    # genuinely unrecognised by the settings model and would be reported.
     monkeypatch.delenv("CHAOS_API_PRT", raising=False)
+    for name in [key for key in os.environ if key.upper().startswith("CHAOS_TEST_")]:
+        monkeypatch.delenv(name, raising=False)
 
     # Act
     with caplog.at_level(logging.WARNING):
@@ -841,6 +845,19 @@ def test_nothing_is_warned_about_when_every_variable_is_recognised(
 
     # Assert
     assert caplog.text == ""
+
+
+def test_a_variable_owned_by_the_test_harness_is_reported_not_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange: the accepted cost of reporting rather than refusing. The
+    # settings model does not know other components' variables, so it names
+    # them - but it must never refuse to boot because of one.
+    monkeypatch.setenv("CHAOS_TEST_DATABASE_URL", "postgresql://x@localhost/y")
+
+    # Act / Assert
+    assert "CHAOS_TEST_DATABASE_URL" in unknown_variables()
+    assert load_settings() is not None
 
 
 # --- F16: boundaries, which mutating the comparisons did not disturb ---

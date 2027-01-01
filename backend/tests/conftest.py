@@ -136,6 +136,22 @@ def _docker(
     )
 
 
+def _refuse_or_skip(message: str) -> None:
+    """Fail, unless skipping was opted into deliberately.
+
+    These tests ARE task 2's acceptance criterion, so a green run that quietly
+    omitted them is a false pass. Every route to "no Postgres" comes through
+    here - no Docker, and a server that never answers - so neither can turn a
+    missing acceptance check into a passing build.
+    """
+    if os.environ.get(SKIP_OPT_OUT_ENV, "").strip():
+        pytest.skip(message)
+    pytest.fail(
+        f"{message}. Set {SKIP_OPT_OUT_ENV}=1 to skip them deliberately.",
+        pytrace=False,
+    )
+
+
 def _unavailable_reason() -> str | None:
     """Return why Docker cannot be used, or None when it can."""
     try:
@@ -188,25 +204,16 @@ def _wait_until_accepting_connections(server: PostgresServer) -> None:
             time.sleep(0.5)
         finally:
             engine.dispose()
-    pytest.skip(f"Postgres never accepted connections: {last_error}")
+    _refuse_or_skip(f"Postgres never accepted connections: {last_error}")
 
 
 def _container_server() -> Iterator[PostgresServer]:
     """Start a throwaway Postgres container and yield its details."""
     reason = _unavailable_reason()
     if reason is not None:
-        message = (
+        _refuse_or_skip(
             f"the schema tests need Postgres: set {EXTERNAL_URL_ENV}, "
             f"or make Docker usable ({reason})"
-        )
-        # Fail, do not skip. These tests ARE the acceptance criterion, so a
-        # green run without them is a false pass. Set SKIP_OPT_OUT_ENV to
-        # accept that trade deliberately.
-        if os.environ.get(SKIP_OPT_OUT_ENV, "").strip():
-            pytest.skip(message)
-        pytest.fail(
-            f"{message}. Set {SKIP_OPT_OUT_ENV}=1 to skip them deliberately.",
-            pytrace=False,
         )
 
     # Generated per session, so no test credential is ever written down.
