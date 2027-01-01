@@ -13,10 +13,10 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Any
+from typing import Annotated, Any
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from ..clients.http import ResilientHttpClient
@@ -98,22 +98,32 @@ def create_app(deps: OrdersDeps, *, run_outbox: bool = True) -> FastAPI:
     add_identity_routes(app, SERVICE_NAME)
 
     @app.post("/orders", status_code=201)
-    async def place_order(request: OrderRequest) -> dict[str, Any]:
+    async def place_order(
+        request: OrderRequest,
+        idempotency_key: Annotated[str | None, Header()] = None,
+    ) -> dict[str, Any]:
+        """Place an order, at most once per idempotency key.
+
+        A replay returns the order the first attempt wrote, with that
+        attempt's payment status, and publishes nothing further. Without it a
+        gateway retry under database latency produced a second order and a
+        second payment for a checkout reported as failed (issue #6).
+        """
         stock = await _check_stock(deps, request)
         order_id = uuid4().hex
         trace_id = current_trace_id()
-        await _persist(deps, order_id, request, trace_id)
+        stored = await _persist(deps, order_id, request, trace_id, idempotency_key)
+        replayed = str(stored.get("order_id", order_id)) != order_id
+        if replayed:
+            logger.info(
+                "replayed checkout resolved to existing order %s",
+                stored["order_id"],
+            )
+            return _response(stored, stock, replayed=True)
         outcome = await _queue_payment(deps, order_id, request)
-        return {
-            "order_id": order_id,
-            "sku": request.sku,
-            "quantity": request.quantity,
-            "amount_cents": request.amount_cents,
-            "stock": stock,
-            "payment_queued": outcome is PublishOutcome.QUEUED,
-            "payment_status": str(outcome),
-            "trace_id": trace_id,
-        }
+        return _response(
+            {**stored, "payment_status": str(outcome)}, stock, replayed=False
+        )
 
     @app.get("/orders/{order_id}")
     async def read_order(order_id: str) -> dict[str, Any]:
@@ -141,22 +151,45 @@ async def _check_stock(deps: OrdersDeps, request: OrderRequest) -> dict[str, Any
     return stock
 
 
+def _response(
+    stored: dict[str, Any], stock: dict[str, Any], *, replayed: bool
+) -> dict[str, Any]:
+    """One shape for a fresh order and a replayed one."""
+    status = str(stored.get("payment_status", PAYMENT_PENDING))
+    return {
+        "order_id": stored["order_id"],
+        "sku": stored["sku"],
+        "quantity": stored["quantity"],
+        "amount_cents": stored["amount_cents"],
+        "stock": stock,
+        "payment_queued": status == PublishOutcome.QUEUED,
+        "payment_status": status,
+        "replayed": replayed,
+        "trace_id": stored.get("trace_id", ""),
+    }
+
+
 async def _persist(
-    deps: OrdersDeps, order_id: str, request: OrderRequest, trace_id: str
-) -> None:
+    deps: OrdersDeps,
+    order_id: str,
+    request: OrderRequest,
+    trace_id: str,
+    idempotency_key: str | None = None,
+) -> dict[str, Any]:
     """Write the order. No retry and no fallback, by design: 503 on failure.
 
     The row starts at ``pending``: the publish has not been attempted yet, and
     a crash between here and the publish leaves a row the sweep will pick up.
     """
     try:
-        await deps.repository.insert_order(
+        return await deps.repository.insert_order(
             order_id,
             request.sku,
             request.quantity,
             request.amount_cents,
             trace_id,
             PAYMENT_PENDING,
+            idempotency_key,
         )
     except DependencyError as exc:
         raise as_http_error(exc, ORDERS_TO_POSTGRES) from exc

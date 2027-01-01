@@ -74,21 +74,45 @@ class OrderRepository(PostgresGateway):
         amount_cents: int,
         trace_id: str,
         payment_status: str = PAYMENT_PENDING,
-    ) -> None:
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """Write the order, or return the one this key already wrote.
+
+        The DO UPDATE is a no-op that exists so RETURNING yields a row on
+        conflict as well as on insert -- Postgres returns nothing at all from
+        DO NOTHING. Comparing the returned order_id with the one passed in is
+        how the caller tells a fresh order from a replay (issue #6).
+        """
+        key = idempotency_key or order_id
+
         async def operation(pool: PoolLike) -> Any:
-            return await pool.execute(
+            return await pool.fetchrow(
                 "INSERT INTO orders"
-                " (order_id, sku, quantity, amount_cents, trace_id, payment_status)"
-                " VALUES ($1, $2, $3, $4, $5, $6)",
+                " (order_id, sku, quantity, amount_cents, trace_id,"
+                " payment_status, idempotency_key)"
+                " VALUES ($1, $2, $3, $4, $5, $6, $7)"
+                " ON CONFLICT (idempotency_key) DO UPDATE"
+                " SET idempotency_key = EXCLUDED.idempotency_key"
+                " RETURNING order_id, sku, quantity, amount_cents, trace_id,"
+                " payment_status",
                 order_id,
                 sku,
                 quantity,
                 amount_cents,
                 trace_id,
                 payment_status,
+                key,
             )
 
-        await self.run(operation)
+        row = await self.run(operation)
+        if row is None:
+            # RETURNING always yields a row here: the DO UPDATE sees to the
+            # conflict case. Nothing back means the write did not happen, so
+            # it is surfaced as a dependency failure, not an empty order.
+            raise DependencyUnavailable(
+                self._policy.name, "the order insert returned no row"
+            )
+        return dict(row)
 
     async def set_payment_status(self, order_id: str, payment_status: str) -> None:
         """Record what became of this order's payment.

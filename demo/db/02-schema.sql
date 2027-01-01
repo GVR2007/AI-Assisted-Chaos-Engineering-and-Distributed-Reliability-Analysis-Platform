@@ -23,6 +23,11 @@ CREATE TABLE IF NOT EXISTS orders (
     -- what lets the outbox sweep recover it.
     payment_status TEXT NOT NULL DEFAULT 'pending'
         CHECK (payment_status IN ('pending', 'queued', 'unqueued', 'unknown')),
+    -- One checkout, one row, however many times the gateway retries it. The
+    -- gateway mints this once per checkout and sends it with both attempts;
+    -- without it a 2.5s database delay produced two orders and two payments
+    -- for a checkout the client was told had failed.
+    idempotency_key TEXT NOT NULL UNIQUE,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

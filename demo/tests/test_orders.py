@@ -56,7 +56,7 @@ async def test_a_placed_order_is_written_and_its_payment_queued(
     assert body["payment_status"] == "queued"
     assert body["stock"] == STOCK_OK
     # Two writes: the row, then the payment outcome recorded on it (issue #12).
-    assert [call[0] for call in pool.calls] == ["execute", "execute"]
+    assert [call[0] for call in pool.calls] == ["fetchrow", "execute"]
     assert "payment_status" in pool.calls[1][1]
     assert len(redis.stream) == 1
     assert redis.stream[0][1]["order_id"] == body["order_id"]
@@ -92,7 +92,7 @@ async def test_a_payments_outage_does_not_fail_the_order(client_factory) -> None
     assert response.json()["payment_queued"] is False
     # The row records the refusal, so the outbox sweep can find it later.
     assert response.json()["payment_status"] == "unqueued"
-    assert [call[0] for call in pool.calls] == ["execute", "execute"]
+    assert [call[0] for call in pool.calls] == ["fetchrow", "execute"]
     assert pool.calls[1][2][1] == "unqueued"
 
 

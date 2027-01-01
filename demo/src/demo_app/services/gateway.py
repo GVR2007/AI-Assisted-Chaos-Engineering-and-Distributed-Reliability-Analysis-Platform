@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
+from uuid import uuid4
 
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
@@ -21,6 +22,11 @@ from ..telemetry import current_trace_id
 from .common import add_identity_routes, as_http_error, as_rejection
 
 SERVICE_NAME = "gateway"
+
+# Sent with every attempt of one checkout, so the retry this hop is allowed
+# cannot become a second order (issue #6). The header name is the de facto
+# standard one.
+IDEMPOTENCY_HEADER = "Idempotency-Key"
 
 
 class CheckoutRequest(BaseModel):
@@ -45,9 +51,18 @@ def create_app(deps: GatewayDeps) -> FastAPI:
 
     @app.post("/checkout", status_code=201)
     async def checkout(request: CheckoutRequest) -> dict[str, Any]:
-        """Place an order. One request, one trace, three services."""
+        """Place an order. One request, one trace, three services.
+
+        The idempotency key is minted here, once, and sent with both attempts
+        of the retry section 7 allows. Minting it per attempt -- or letting
+        orders mint the order id -- is what produced two orders and two
+        payments for one checkout under database latency.
+        """
+        headers = {IDEMPOTENCY_HEADER: uuid4().hex}
         try:
-            order = await deps.orders.post_json("/orders", request.model_dump())
+            order = await deps.orders.post_json(
+                "/orders", request.model_dump(), headers
+            )
         except UpstreamRejected as exc:
             raise as_rejection(exc) from exc
         except DependencyError as exc:

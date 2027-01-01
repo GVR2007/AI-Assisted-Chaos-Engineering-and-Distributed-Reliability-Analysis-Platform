@@ -36,6 +36,11 @@ class FakePool:
             await asyncio.sleep(self.delay)
         if self.error is not None:
             raise self.error
+        if method == "fetchrow" and self.row is None and "RETURNING" in query:
+            # A real server echoes the row an INSERT ... RETURNING wrote. A
+            # fake that answered None here would make the caller look broken
+            # when it is the fixture that is incomplete.
+            return _returned_row(query, args)
         return {
             "fetchrow": self.row,
             "fetchval": self.value,
@@ -204,6 +209,25 @@ class SleepRecorder:
 
     async def __call__(self, seconds: float) -> None:
         self.waits.append(seconds)
+
+
+#: Column order of the orders INSERT, so the fake can echo what it wrote.
+ORDERS_INSERT_COLUMNS = (
+    "order_id",
+    "sku",
+    "quantity",
+    "amount_cents",
+    "trace_id",
+    "payment_status",
+    "idempotency_key",
+)
+
+
+def _returned_row(query: str, args: tuple[Any, ...]) -> dict[str, Any]:
+    """Build the row an ``INSERT ... RETURNING`` would hand back."""
+    if "INSERT INTO orders" not in query:
+        return {}
+    return dict(zip(ORDERS_INSERT_COLUMNS, args, strict=False))
 
 
 def _text(value: Any) -> str:
