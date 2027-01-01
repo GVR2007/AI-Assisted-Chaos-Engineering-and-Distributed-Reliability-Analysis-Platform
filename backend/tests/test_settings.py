@@ -18,6 +18,9 @@ from pydantic import ValidationError
 from chaos_platform.settings import (
     DEFAULT_CLAUDE_MODEL_ID,
     ENV_PREFIX,
+    MAXIMUM_PORT,
+    MINIMUM_PORT,
+    MINIMUM_API_TOKEN_LENGTH,
     REDACTED,
     UNSET,
     Environment,
@@ -117,7 +120,7 @@ def test_ai_analysis_is_enabled_when_a_claude_key_is_configured(
 
 def test_settings_are_immutable(settings: Settings) -> None:
     # Arrange / Act / Assert
-    with pytest.raises(Exception):  # pydantic raises ValidationError on a frozen model
+    with pytest.raises(ValidationError, match="frozen"):
         settings.api_port = 9999  # type: ignore[misc]
 
 
@@ -830,3 +833,66 @@ def test_nothing_is_warned_about_when_every_variable_is_recognised(
 
     # Assert
     assert caplog.text == ""
+
+
+# --- F16: boundaries, which mutating the comparisons did not disturb ---
+
+
+@pytest.mark.parametrize(
+    ("length", "accepted"),
+    [(MINIMUM_API_TOKEN_LENGTH - 1, False), (MINIMUM_API_TOKEN_LENGTH, True)],
+)
+def test_the_token_length_boundary_is_exact(
+    monkeypatch: pytest.MonkeyPatch, length: int, accepted: bool
+) -> None:
+    # Arrange
+    monkeypatch.setenv("CHAOS_API_AUTH_TOKEN", "t" * length)
+
+    # Act / Assert
+    if accepted:
+        assert load_settings() is not None
+    else:
+        with pytest.raises(SettingsError, match="CHAOS_API_AUTH_TOKEN"):
+            load_settings()
+
+
+@pytest.mark.parametrize(
+    ("port", "accepted"),
+    [
+        (MINIMUM_PORT - 1, False),
+        (MINIMUM_PORT, True),
+        (MAXIMUM_PORT, True),
+        (MAXIMUM_PORT + 1, False),
+    ],
+)
+def test_the_port_range_boundaries_are_exact(
+    monkeypatch: pytest.MonkeyPatch, port: int, accepted: bool
+) -> None:
+    # Arrange
+    monkeypatch.setenv("CHAOS_API_PORT", str(port))
+
+    # Act / Assert
+    if accepted:
+        assert load_settings().api_port == port
+    else:
+        with pytest.raises(SettingsError, match="CHAOS_API_PORT"):
+            load_settings()
+
+
+@pytest.mark.parametrize(
+    "dsn",
+    [
+        "postgres://chaos:pw@localhost:5432/chaos",
+        "mysql://chaos:pw@localhost:3306/chaos",
+        "sqlite:///chaos.db",
+    ],
+)
+def test_a_non_postgres_dsn_is_refused(
+    monkeypatch: pytest.MonkeyPatch, dsn: str
+) -> None:
+    # Arrange: `postgres://` in particular is a near-miss of an accepted scheme.
+    monkeypatch.setenv("CHAOS_DATABASE_URL", dsn)
+
+    # Act / Assert
+    with pytest.raises(SettingsError, match="CHAOS_DATABASE_URL"):
+        load_settings()
