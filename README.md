@@ -57,7 +57,8 @@ non-secret default: the API binds to `127.0.0.1` and AI analysis stays off
 until a Claude API key is configured.
 
 Secrets are held as `SecretStr`, so they are masked in reprs, JSON dumps,
-logs and error messages. Nothing in the backend ever logs a secret value.
+logs and error messages. Fields declared as secrets, and backend URLs that
+carry credentials, are masked or refused rather than logged.
 
 ### Running the two halves together
 

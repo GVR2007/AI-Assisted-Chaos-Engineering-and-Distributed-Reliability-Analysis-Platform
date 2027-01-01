@@ -11,8 +11,9 @@ optionally seeded from an env file. Three properties matter here:
   rather than the value. Error messages name variables, never their contents,
   and the pydantic failure that caused them is not chained, because its own
   rendering would quote the rejected input.
-* **Settings are immutable.** The model is frozen, so nothing can rewrite the
-  configuration after it has been validated.
+* **Settings are immutable.** The model is frozen, so ordinary assignment is
+  refused after validation. It is a guard against accident, not against code
+  that deliberately reaches past it with ``object.__setattr__``.
 """
 
 from __future__ import annotations
@@ -190,7 +191,9 @@ class Settings(BaseSettings):
         if not value.strip():
             raise ValueError("must not be blank")
         if value.endswith(FLOATING_MODEL_SUFFIX):
-            raise ValueError("must be a pinned model id, not a floating alias")
+            raise ValueError(
+                f"must be a pinned model id, not a {FLOATING_MODEL_SUFFIX} alias"
+            )
         return value
 
     @field_validator(
@@ -249,8 +252,10 @@ def load_settings() -> Settings:
 def describe_settings(settings: Settings) -> dict[str, str]:
     """Render the settings for humans, with every secret replaced by a marker.
 
-    Redaction is driven by the field's runtime type, so a secret added later
-    is redacted without anyone remembering to update this function.
+    Redaction is driven by the field's runtime type: a ``SecretStr``, and any
+    URL carrying userinfo, render as a marker. A credential added later is
+    masked only if it is declared as one of those - a plain ``str`` field
+    holding a secret would print. Declare secrets as ``SecretStr``.
     """
     fields = type(settings).model_fields
     return {name: _describe_value(getattr(settings, name)) for name in fields}
