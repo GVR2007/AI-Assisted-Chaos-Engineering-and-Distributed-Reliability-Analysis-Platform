@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chaos-platform"
+version = "0.1.0"
+description = "AI-Assisted Chaos Engineering and Distributed Reliability Analysis Platform - backend"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "httpx>=0.28",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = [
+  "--cov=src/chaos_platform",
+  "--cov-report=term-missing",
+  "--cov-fail-under=80",
+  "--strict-markers",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["src/chaos_platform"]
+# Migrations and generated code are excluded from the coverage gate.
+omit = [
+  "*/migrations/*",
+  "*/_generated/*",
+  "*/__main__.py",
+]
+
+[tool.coverage.report]
+# Without this, a subpackage that lacks __init__.py is invisible to
+# coverage: its statements are never counted and the gate passes.
+include_namespace_packages = true
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+]

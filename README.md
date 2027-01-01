@@ -9,4 +9,46 @@ system. AI assists with experiment proposals and evidence-grounded analysis
 only, and never generates code or executes commands against infrastructure.
 
 Work is tracked as a task graph in Neo4j. See
-`.claude/skills/graph-task-pipeline/SKILL.md` once the setup PR is merged.
+`.claude/skills/graph-task-pipeline/SKILL.md`.
+
+## Repository layout
+
+```
+backend/    FastAPI control plane (Python 3.12, pytest)
+frontend/   Dashboard (React + TypeScript, Vite, Vitest)
+scripts/    Task-graph helper for the Neo4j pipeline
+docs/       Problem statement and platform design
+```
+
+## Development
+
+Requires Python 3.12+, Node 22+ and GNU Make.
+
+```bash
+make install   # create backend/.venv and install frontend packages
+make test      # run every suite and its coverage gate
+make build     # build the frontend for production
+make help      # list all commands
+```
+
+`make test` runs the backend pytest suite with a `--cov-fail-under=80` gate and
+the frontend Vitest suite with 80% statement, branch, function and line
+thresholds. Database migrations and generated files are excluded from coverage.
+CI runs the same commands, installing with `npm ci` so the committed lockfile is
+authoritative.
+
+The frontend thresholds are **per file** and apply both globally and to
+`src/components/**` and `src/hooks/**`. Aggregate thresholds would let a wholly
+untested file hide behind its covered neighbours, and globs alone would stop
+gating any code moved out of those two directories.
+
+### Running the two halves together
+
+```bash
+cd backend && .venv/bin/python -m uvicorn chaos_platform.app:app --app-dir src
+cd frontend && npm run dev
+```
+
+The dashboard calls the backend under the `/api` prefix, which the Vite dev
+server proxies to the backend and rewrites away. It must not call `/`, which in
+development is the dashboard's own page.
