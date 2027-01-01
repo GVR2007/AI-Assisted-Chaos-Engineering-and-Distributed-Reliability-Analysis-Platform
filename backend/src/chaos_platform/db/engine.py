@@ -18,9 +18,10 @@ from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import Session, sessionmaker
 
+from ..dsn import InvalidDatabaseUrl, validate_database_url
+
 #: The same variable the settings module reads, so one database has one name.
 DATABASE_URL_ENV = "CHAOS_DATABASE_URL"
-SUPPORTED_BACKEND = "postgresql"
 
 
 class DatabaseConfigurationError(RuntimeError):
@@ -46,18 +47,26 @@ def database_url(environ: Mapping[str, str] | None = None) -> str:
 
 
 def parse_database_url(url: str) -> URL:
-    """Parse and validate a database URL, failing fast on an unusable one."""
+    """Parse and validate a database URL, failing fast on an unusable one.
+
+    The usability rule is shared with the settings model, so the API and the
+    migration tooling cannot disagree about which DSNs are acceptable.
+    """
+    try:
+        validate_database_url(url)
+    except InvalidDatabaseUrl as error:
+        raise DatabaseConfigurationError(f"unusable database URL: {error}") from None
     try:
         parsed = make_url(url)
-    except ArgumentError as error:
-        raise DatabaseConfigurationError(f"malformed database URL: {error}") from error
-
-    if parsed.get_backend_name() != SUPPORTED_BACKEND:
+    except (ArgumentError, ValueError):
+        # Reached only for what the shared rule cannot see without parsing,
+        # such as a non-numeric port; make_url raises ValueError for that, so
+        # catching ArgumentError alone let it escape uncaught. The original
+        # message is deliberately not interpolated: it can quote parts of the
+        # DSN, and this one carries a password.
         raise DatabaseConfigurationError(
-            f"{SUPPORTED_BACKEND} is required, got {parsed.get_backend_name()!r}"
-        )
-    if not parsed.database:
-        raise DatabaseConfigurationError("database URL names no database")
+            "malformed database URL: it could not be parsed"
+        ) from None
     return parsed
 
 
