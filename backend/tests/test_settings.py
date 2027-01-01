@@ -699,3 +699,59 @@ def test_an_absent_default_env_file_is_still_tolerated(
     # Act / Assert: the implicit default stays optional, since the environment
     # alone is a legitimate way to configure the platform.
     assert load_settings() is not None
+
+
+# --- F10: the env file must actually be read ---
+
+
+def test_values_are_read_from_the_env_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Arrange: only the file supplies these, so reading it is the only way.
+    env_file = tmp_path / "from_file_env"
+    env_file.write_text(
+        "CHAOS_DATABASE_URL=postgresql://filed:pw@file-host:5432/file_db\n"
+        "CHAOS_API_AUTH_TOKEN=token-from-the-env-file-01\n"
+        "CHAOS_ENVIRONMENT=ci\n"
+    )
+    for name in ("CHAOS_DATABASE_URL", "CHAOS_API_AUTH_TOKEN", "CHAOS_ENVIRONMENT"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("CHAOS_ENV_FILE", str(env_file))
+
+    # Act
+    settings = load_settings()
+
+    # Assert
+    assert settings.environment is Environment.CI
+    assert "file-host" in settings.database_url.get_secret_value()
+
+
+def test_a_process_variable_overrides_the_env_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Arrange
+    env_file = tmp_path / "overridden_env"
+    env_file.write_text("CHAOS_ENVIRONMENT=ci\n")
+    monkeypatch.setenv("CHAOS_ENV_FILE", str(env_file))
+    monkeypatch.setenv("CHAOS_ENVIRONMENT", "demo")
+
+    # Act / Assert: the process environment is the more specific source.
+    assert load_settings().environment is Environment.DEMO
+
+
+def test_a_secret_rejected_from_the_env_file_is_not_echoed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Arrange
+    env_file = tmp_path / "bad_secret_env"
+    env_file.write_text("CHAOS_DATABASE_URL=mysql://u:file-secret-pw@h/db\n")
+    monkeypatch.delenv("CHAOS_DATABASE_URL", raising=False)
+    monkeypatch.setenv("CHAOS_ENV_FILE", str(env_file))
+
+    # Act
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    # Assert
+    assert "CHAOS_DATABASE_URL" in str(raised.value)
+    assert "file-secret-pw" not in str(raised.value)
