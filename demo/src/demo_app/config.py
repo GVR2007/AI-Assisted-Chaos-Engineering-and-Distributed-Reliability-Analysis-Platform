@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from urllib.parse import quote
 
 SERVICE_NAMES: tuple[str, ...] = ("gateway", "orders", "inventory", "payments")
 
@@ -107,6 +108,16 @@ class ServiceSettings:
     inventory_base_url: str | None = None
 
 
+def _credential(value: str) -> str:
+    """Percent-encode a credential for the userinfo part of a URL.
+
+    A password holding ``@``, ``/``, ``:`` or ``#`` would otherwise move the
+    host, the database or the port, so the client would connect somewhere
+    other than where the operator meant.
+    """
+    return quote(value, safe="")
+
+
 def _postgres_dsn(environ: dict[str, str] | None) -> str:
     """Build the demo-app DSN from the demo-app variables only.
 
@@ -118,13 +129,24 @@ def _postgres_dsn(environ: dict[str, str] | None) -> str:
     host = required("DEMO_POSTGRES_HOST", environ)
     port = optional("DEMO_POSTGRES_PORT", "5432", environ)
     database = required("DEMO_POSTGRES_DB", environ)
-    return f"postgresql://{user}:{password}@{host}:{port}/{database}"
+    return (
+        f"postgresql://{_credential(user)}:{_credential(password)}"
+        f"@{host}:{port}/{database}"
+    )
 
 
 def _redis_url(environ: dict[str, str] | None) -> str:
+    """Build the cache URL, authenticating when a password is configured.
+
+    The compose file always sets one: an unauthenticated cache can be emptied,
+    or have payment messages injected into it (issue #7). The variable stays
+    optional so a bare local Redis still works for development.
+    """
     host = required("DEMO_REDIS_HOST", environ)
     port = optional("DEMO_REDIS_PORT", "6379", environ)
-    return f"redis://{host}:{port}/0"
+    password = optional("DEMO_REDIS_PASSWORD", "", environ)
+    userinfo = f":{_credential(password)}@" if password else ""
+    return f"redis://{userinfo}{host}:{port}/0"
 
 
 def load_settings(
