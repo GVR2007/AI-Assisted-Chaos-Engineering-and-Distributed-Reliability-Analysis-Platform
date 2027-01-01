@@ -14,6 +14,13 @@ Two ways to get one, in order of preference:
 The variable is deliberately not the application's own
 ``CHAOS_DATABASE_URL``: this suite drops databases, and must never
 inherit a URL someone exported to point at real data.
+
+This module also installs the obviously-fake application environment every
+backend test needs. The settings loader reads the real process environment, so
+a test module that imports the application needs those variables in place
+*before* import time; assigning them in this module body guarantees that,
+because pytest imports ``conftest.py`` first. None of the values are real
+credentials and none reaches a service.
 """
 
 from __future__ import annotations
@@ -24,6 +31,8 @@ import subprocess
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Final
 
 import pytest
 from alembic import command
@@ -34,7 +43,50 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from chaos_platform.db.engine import create_db_engine
+from chaos_platform.settings import ENV_PREFIX
 from project_paths import ALEMBIC_INI, MIGRATIONS_DIR
+
+# Pointing the loader at a tracked empty file keeps a developer's real
+# backend/.env out of the suite without relying on a missing path, which the
+# loader refuses. The file is deliberately extension-less: .gitignore excludes
+# every *.env variant, so an `.env`-suffixed fixture would not reach CI.
+_EMPTY_ENV_FILE: Final = str(
+    Path(__file__).resolve().parent / "fixtures" / "empty_env_file"
+)
+
+TEST_ENVIRONMENT: Final[dict[str, str]] = {
+    "CHAOS_ENV_FILE": _EMPTY_ENV_FILE,
+    "CHAOS_DATABASE_URL": "postgresql://chaos:fake-test-password@localhost:5432/chaos_test",
+    "CHAOS_API_AUTH_TOKEN": "fake-test-api-token-0123456789",
+}
+
+os.environ.update(TEST_ENVIRONMENT)
+
+#: Variables this harness owns rather than the application. Clearing them per
+#: test would fight the session-scoped Postgres fixtures that read them.
+HARNESS_PREFIX: Final = "CHAOS_TEST_"
+
+
+@pytest.fixture(autouse=True)
+def baseline_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Install exactly the baseline application environment around each test.
+
+    Clearing every application CHAOS_* variable first matters: without it a
+    developer who exports one inherits it into the suite, and an exported
+    default can mask a wrong default by supplying the expected value from the
+    shell. Harness variables are left alone.
+    """
+    stale = [
+        key
+        for key in os.environ
+        if key.upper().startswith(ENV_PREFIX)
+        and not key.upper().startswith(HARNESS_PREFIX)
+    ]
+    for name in stale:
+        monkeypatch.delenv(name, raising=False)
+    for name, value in TEST_ENVIRONMENT.items():
+        monkeypatch.setenv(name, value)
+
 
 EXTERNAL_URL_ENV = "CHAOS_TEST_DATABASE_URL"
 #: Opting out must be deliberate. Without this, a machine with no Postgres

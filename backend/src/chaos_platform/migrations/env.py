@@ -27,7 +27,10 @@ from chaos_platform.db.engine import database_url  # noqa: E402
 config = context.config
 
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # disable_existing_loggers defaults to True, which would switch off every
+    # logger already configured - the application's own included. Running a
+    # migration in-process would then silently kill platform logging.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 if not config.get_main_option("sqlalchemy.url", default=None):
     config.set_main_option("sqlalchemy.url", database_url())

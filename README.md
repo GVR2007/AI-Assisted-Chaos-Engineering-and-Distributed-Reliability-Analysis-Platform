@@ -42,6 +42,24 @@ The frontend thresholds are **per file** and apply both globally and to
 untested file hide behind its covered neighbours, and globs alone would stop
 gating any code moved out of those two directories.
 
+### Configuration
+
+The backend reads typed settings from the environment under the `CHAOS_`
+prefix. `backend/.env.example` lists every variable with placeholder values;
+copy it to `backend/.env`, which is git-ignored, and fill it in. Set
+`CHAOS_ENV_FILE` to read a different file.
+
+`CHAOS_DATABASE_URL` and `CHAOS_API_AUTH_TOKEN` are required and have no
+defaults, because any default would be either a hardcoded secret or a silent
+connection to the wrong system. The application refuses to start without them
+and names each variable it could not find. Every other variable has a safe,
+non-secret default: the API binds to `127.0.0.1` and AI analysis stays off
+until a Claude API key is configured.
+
+Secrets are held as `SecretStr`, so they are masked in reprs, JSON dumps,
+logs and error messages. Fields declared as secrets, and backend URLs that
+carry credentials, are masked or refused rather than logged.
+
 ### Database, schema and migrations
 
 The platform stores its experiments, runs and evidence in Postgres. The
@@ -76,9 +94,12 @@ omitted them would be a false pass. To accept that trade deliberately, set
 ### Running the two halves together
 
 ```bash
-cd backend && .venv/bin/python -m uvicorn chaos_platform.app:app --app-dir src
+cd backend && .venv/bin/python -m chaos_platform
 cd frontend && npm run dev
 ```
+
+The backend entry point reads `CHAOS_API_HOST`, `CHAOS_API_PORT` and
+`CHAOS_LOG_LEVEL`, so the localhost bind is deliberate rather than a default.
 
 The dashboard calls the backend under the `/api` prefix, which the Vite dev
 server proxies to the backend and rewrites away. It must not call `/`, which in
