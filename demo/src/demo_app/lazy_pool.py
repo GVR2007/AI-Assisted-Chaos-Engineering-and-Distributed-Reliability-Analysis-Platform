@@ -49,6 +49,9 @@ class LazyPool:
     async def fetchval(self, query: str, *args: Any) -> Any:
         return await self._call("fetchval", query, *args)
 
+    async def fetch(self, query: str, *args: Any) -> Any:
+        return await self._call("fetch", query, *args)
+
     async def execute(self, query: str, *args: Any) -> Any:
         return await self._call("execute", query, *args)
 
