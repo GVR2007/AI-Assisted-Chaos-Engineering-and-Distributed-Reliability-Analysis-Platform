@@ -17,6 +17,7 @@ import inspect
 import pytest
 
 from demo_app.clients.postgres import PoolLike
+from demo_app.clients.redis_stream import StreamRedisLike
 from demo_app.lazy_pool import LazyPool
 
 PROTOCOL_METHODS = sorted(
@@ -48,3 +49,46 @@ def test_each_pool_method_takes_a_query_and_arguments(method: str) -> None:
     # Assert
     parameters = list(signature.parameters)
     assert parameters[:2] == ["self", "query"], parameters
+
+
+# --------------------------------------------------------------------------
+# The same guard for the stream client, which grew two methods for issue #10.
+# --------------------------------------------------------------------------
+
+STREAM_METHODS = sorted(
+    name
+    for name in StreamRedisLike.__protocol_attrs__
+    if not name.startswith("_")
+)
+
+
+def test_the_stream_protocol_is_not_empty() -> None:
+    assert STREAM_METHODS, StreamRedisLike.__protocol_attrs__
+
+
+@pytest.mark.parametrize("method", STREAM_METHODS)
+def test_the_real_redis_client_implements_every_stream_method(method: str) -> None:
+    """xautoclaim and xpending were added to the protocol by issue #10's fix."""
+    # Arrange
+    from redis.asyncio import Redis
+
+    # Assert
+    assert hasattr(Redis, method), f"redis.asyncio.Redis is missing {method}()"
+
+
+@pytest.mark.parametrize("method", ["xautoclaim", "xpending"])
+def test_the_added_stream_methods_are_called_with_the_real_signature(
+    method: str,
+) -> None:
+    """The fake cannot vouch for the driver, so the driver is checked."""
+    # Arrange
+    from redis.asyncio import Redis
+
+    declared = inspect.signature(getattr(StreamRedisLike, method))
+    real = inspect.signature(getattr(Redis, method))
+
+    # Assert: every parameter this package passes exists on the real client.
+    for name in declared.parameters:
+        if name == "self":
+            continue
+        assert name in real.parameters, f"{method}() has no {name} parameter"
