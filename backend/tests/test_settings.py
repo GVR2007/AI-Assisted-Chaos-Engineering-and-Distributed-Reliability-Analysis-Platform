@@ -393,14 +393,40 @@ def test_env_example_carries_placeholders_rather_than_credentials() -> None:
     assert all("replace-me" in line for line in secret_lines)
 
 
-def test_dotenv_files_are_git_ignored() -> None:
-    # Arrange
-    ignored = {
-        line.strip() for line in (REPO_ROOT / ".gitignore").read_text().splitlines()
-    }
+@pytest.mark.parametrize(
+    "candidate",
+    [
+        "backend/.env",
+        "backend/.env.local",
+        "backend/.env.production",
+        "backend/.env.demo",
+        "backend/.env.bak",
+        "backend/prod.env",
+    ],
+)
+def test_every_env_file_variant_is_git_ignored(candidate: str) -> None:
+    # Act: ask git itself, rather than string-matching the .gitignore text.
+    result = subprocess.run(
+        ["git", "check-ignore", "-q", candidate],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+    )
 
     # Assert
-    assert ".env" in ignored
+    assert result.returncode == 0, f"{candidate} is committable"
+
+
+def test_the_example_env_file_stays_tracked() -> None:
+    # Act
+    result = subprocess.run(
+        ["git", "check-ignore", "-q", "backend/.env.example"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+    )
+
+    # Assert: ignoring the example would hide the only documentation of the
+    # variables from anyone cloning the repo.
+    assert result.returncode != 0
 
 
 @pytest.mark.parametrize(
