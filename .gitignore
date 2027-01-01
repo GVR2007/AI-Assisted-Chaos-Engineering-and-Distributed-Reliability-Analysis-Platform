@@ -7,3 +7,9 @@ dist/
 .env.local
 *.log
 graph-backup.json
+.sdd-scratch/
+.pytest_cache/
+.coverage
+coverage/
+htmlcov/
+*.egg-info/
