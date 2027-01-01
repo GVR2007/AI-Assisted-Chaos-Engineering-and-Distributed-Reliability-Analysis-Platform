@@ -139,8 +139,21 @@ class DockerOperationRefused(PermissionError):
         self.path = path
 
 
+def strip_version(path: str) -> str:
+    """Remove the API version prefix, keeping the query string.
+
+    What is forwarded: one allowlist rule then serves every API version,
+    while the operation still receives the arguments it was given.
+    """
+    return VERSION_PREFIX.sub("", path) or "/"
+
+
 def normalise_path(path: str) -> str:
-    """Strip the API version prefix and any query string."""
+    """Strip the API version prefix and any query string.
+
+    What is *matched*: neither the version nor the query may change which
+    rule applies.
+    """
     without_query = path.split("?", 1)[0]
     return VERSION_PREFIX.sub("", without_query) or "/"
 
@@ -176,7 +189,16 @@ class DockerSocketProxy:
         self.refusals: list[tuple[str, str]] = []
 
     def request(self, method: str, path: str, body: bytes | None = None) -> object:
-        """Forward ``method path``, or raise :class:`DockerOperationRefused`."""
+        """Forward ``method path``, or raise :class:`DockerOperationRefused`.
+
+        The path is *matched* with its version prefix and query string
+        removed, so neither can change which rule applies. It is *forwarded*
+        with the query intact, because the query carries arguments the
+        operation needs -- ``/kill?signal=SIGTERM`` without its query is a
+        SIGKILL, which would make a severity-3 fault behave like a
+        severity-5 one. Only the version prefix is stripped, so one rule
+        serves every API version.
+        """
         operation = permitted_operation(method, path)
         if operation is None:
             self.refusals.append((method.upper(), path))
@@ -184,4 +206,4 @@ class DockerSocketProxy:
                 "socket proxy refused %s %s", method.upper(), normalise_path(path)
             )
             raise DockerOperationRefused(method.upper(), path)
-        return self._forwarder(method.upper(), normalise_path(path), body)
+        return self._forwarder(method.upper(), strip_version(path), body)
