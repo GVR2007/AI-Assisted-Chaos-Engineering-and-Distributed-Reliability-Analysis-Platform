@@ -1,0 +1,233 @@
+"""Typed application settings, validated once at startup.
+
+Every value is read from the process environment under the ``CHAOS_`` prefix,
+optionally seeded from an env file. Three properties matter here:
+
+* **Fail fast.** :func:`load_settings` refuses to return a half-configured
+  object. When a required variable is absent it raises :class:`SettingsError`
+  naming each variable the operator has to set.
+* **Secrets stay secret.** Credentials are held in ``pydantic.SecretStr``, so a
+  repr, an f-string, a traceback, a JSON dump or a log record shows a mask
+  rather than the value. Error messages name variables, never their contents,
+  and the pydantic failure that caused them is not chained, because its own
+  rendering would quote the rejected input.
+* **Settings are immutable.** The model is frozen, so nothing can rewrite the
+  configuration after it has been validated.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+from enum import StrEnum
+from typing import Any, Final
+
+from pydantic import AnyHttpUrl, Field, SecretStr, ValidationError, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+LOGGER: Final = logging.getLogger(__name__)
+
+ENV_PREFIX: Final = "CHAOS_"
+#: Bootstrap variable. It cannot live in the env file it selects, so it is not
+#: a settings field; it exists so tests and CI can pin the file explicitly.
+ENV_FILE_VARIABLE: Final = "CHAOS_ENV_FILE"
+DEFAULT_ENV_FILE: Final = ".env"
+
+REDACTED: Final = "<redacted>"
+UNSET: Final = "<unset>"
+
+#: Pinned per design section 11: the model version is configuration, not a
+#: moving target, so the report of a run can name the model that produced it.
+DEFAULT_CLAUDE_MODEL_ID: Final = "claude-sonnet-4-5-20250929"
+FLOATING_MODEL_SUFFIX: Final = "-latest"
+
+DATABASE_URL_SCHEMES: Final = (
+    "postgresql://",
+    "postgresql+psycopg://",
+    "postgresql+asyncpg://",
+)
+MINIMUM_API_TOKEN_LENGTH: Final = 16
+MINIMUM_PORT: Final = 1
+MAXIMUM_PORT: Final = 65535
+
+
+class Environment(StrEnum):
+    """Where this process is running."""
+
+    LOCAL = "local"
+    CI = "ci"
+    DEMO = "demo"
+
+
+class LogLevel(StrEnum):
+    """Log levels accepted by the standard library logger."""
+
+    DEBUG = "DEBUG"
+    INFO = "INFO"
+    WARNING = "WARNING"
+    ERROR = "ERROR"
+    CRITICAL = "CRITICAL"
+
+
+class SettingsError(RuntimeError):
+    """The environment cannot produce a usable configuration."""
+
+
+class Settings(BaseSettings):
+    """The platform's configuration, typed and validated.
+
+    Required fields have no default on purpose: a default database URL or auth
+    token would either be a hardcoded secret or a silent connection to the
+    wrong system. Everything else carries a safe, non-secret default.
+    """
+
+    model_config = SettingsConfigDict(
+        env_prefix=ENV_PREFIX,
+        case_sensitive=False,
+        extra="ignore",
+        frozen=True,
+        validate_default=True,
+    )
+
+    # Required: no safe default exists.
+    database_url: SecretStr
+    api_auth_token: SecretStr
+
+    # Control plane. Localhost by default, per design section 9.
+    api_host: str = "127.0.0.1"
+    api_port: int = Field(default=8000, ge=MINIMUM_PORT, le=MAXIMUM_PORT)
+
+    # AI analysis is optional: without a key a run still completes, with its
+    # analysis section marked unavailable (design section 11).
+    claude_api_key: SecretStr | None = None
+    claude_model_id: str = DEFAULT_CLAUDE_MODEL_ID
+
+    # Observability backends.
+    prometheus_base_url: AnyHttpUrl = "http://localhost:9090"  # type: ignore[assignment]
+    tempo_base_url: AnyHttpUrl = "http://localhost:3200"  # type: ignore[assignment]
+    loki_base_url: AnyHttpUrl = "http://localhost:3100"  # type: ignore[assignment]
+
+    environment: Environment = Environment.LOCAL
+    log_level: LogLevel = LogLevel.INFO
+
+    @property
+    def is_ai_analysis_enabled(self) -> bool:
+        """Whether AI-assisted analysis has the credential it needs."""
+        return self.claude_api_key is not None
+
+    # Validators reject a value without quoting it, so the reason can be
+    # shown to an operator while the value itself stays out of the message.
+
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _require_postgres_dsn(cls, value: SecretStr) -> SecretStr:
+        if not value.get_secret_value().startswith(DATABASE_URL_SCHEMES):
+            schemes = ", ".join(DATABASE_URL_SCHEMES)
+            raise ValueError(f"must be a PostgreSQL DSN, one of {schemes}")
+        return value
+
+    @field_validator("api_auth_token", mode="after")
+    @classmethod
+    def _require_substantial_token(cls, value: SecretStr) -> SecretStr:
+        if len(value.get_secret_value()) < MINIMUM_API_TOKEN_LENGTH:
+            raise ValueError(f"must be at least {MINIMUM_API_TOKEN_LENGTH} characters")
+        return value
+
+    @field_validator("claude_api_key", mode="after")
+    @classmethod
+    def _reject_blank_key(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None and not value.get_secret_value().strip():
+            raise ValueError(
+                "must not be blank; leave the variable unset to disable AI analysis"
+            )
+        return value
+
+    @field_validator("claude_model_id", mode="after")
+    @classmethod
+    def _require_pinned_model(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("must not be blank")
+        if value.endswith(FLOATING_MODEL_SUFFIX):
+            raise ValueError("must be a pinned model id, not a floating alias")
+        return value
+
+    @field_validator("api_host", mode="after")
+    @classmethod
+    def _require_host(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("must not be blank")
+        return value
+
+
+def load_settings() -> Settings:
+    """Read, validate and return the settings, or refuse to continue.
+
+    Raises:
+        SettingsError: when a required variable is missing or a value is
+            invalid. The message names every variable at fault.
+    """
+    env_file = os.environ.get(ENV_FILE_VARIABLE, DEFAULT_ENV_FILE)
+    try:
+        return Settings(_env_file=env_file)  # type: ignore[call-arg]
+    except ValidationError as error:
+        # The cause is suppressed deliberately. A pydantic ValidationError
+        # renders the rejected input, which for these fields is a credential,
+        # and a chained exception would print it with the traceback. The
+        # message below carries the variable name and the reason instead.
+        raise SettingsError(_explain(error)) from None
+
+
+def describe_settings(settings: Settings) -> dict[str, str]:
+    """Render the settings for humans, with every secret replaced by a marker.
+
+    Redaction is driven by the field's runtime type, so a secret added later
+    is redacted without anyone remembering to update this function.
+    """
+    fields = type(settings).model_fields
+    return {name: _describe_value(getattr(settings, name)) for name in fields}
+
+
+def log_settings(settings: Settings, logger: logging.Logger | None = None) -> None:
+    """Log the active configuration. Secrets are redacted before they are logged."""
+    (logger or LOGGER).info("settings loaded: %s", describe_settings(settings))
+
+
+def _describe_value(value: Any) -> str:
+    if isinstance(value, SecretStr):
+        return REDACTED
+    if value is None:
+        return UNSET
+    return str(value)
+
+
+def _explain(error: ValidationError) -> str:
+    """Turn a pydantic failure into a message naming the variables at fault.
+
+    Only the variable name and pydantic's own reason are used. The offending
+    input is deliberately left out, because it may be a credential.
+    """
+    missing = sorted(
+        _variable_name(item["loc"]) for item in error.errors() if item["type"] == "missing"
+    )
+    invalid = sorted(
+        f"{_variable_name(item['loc'])} ({item['msg']})"
+        for item in error.errors()
+        if item["type"] != "missing"
+    )
+
+    parts: list[str] = []
+    if missing:
+        label = _noun("missing required environment variable", missing)
+        parts.append(f"{label}: {', '.join(missing)}")
+    if invalid:
+        label = _noun("invalid environment variable", invalid)
+        parts.append(f"{label}: {', '.join(invalid)}")
+    return f"Chaos platform settings are unusable: {'; '.join(parts)}"
+
+
+def _variable_name(location: tuple[int | str, ...]) -> str:
+    return f"{ENV_PREFIX}{str(location[0]).upper()}"
+
+
+def _noun(singular: str, items: list[str]) -> str:
+    return singular if len(items) == 1 else f"{singular}s"

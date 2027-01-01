@@ -1,0 +1,426 @@
+"""Tests for typed settings: fail-fast loading and secret non-disclosure.
+
+The secret values below are invented for the suite. Each one is a distinctive
+string so a test can assert, by substring, that it never reaches a repr, a
+string conversion, an error message or a log record.
+"""
+
+import logging
+import traceback
+from pathlib import Path
+
+import pytest
+
+from chaos_platform.settings import (
+    DEFAULT_CLAUDE_MODEL_ID,
+    ENV_PREFIX,
+    REDACTED,
+    UNSET,
+    Environment,
+    LogLevel,
+    Settings,
+    SettingsError,
+    describe_settings,
+    load_settings,
+    log_settings,
+)
+
+DB_PASSWORD = "unmistakable-database-password"
+API_TOKEN = "unmistakable-api-auth-token"
+CLAUDE_KEY = "unmistakable-claude-api-key"
+SECRET_VALUES = (DB_PASSWORD, API_TOKEN, CLAUDE_KEY)
+
+DATABASE_URL = f"postgresql://chaos:{DB_PASSWORD}@localhost:5432/chaos"
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+ENV_EXAMPLE = BACKEND_ROOT / ".env.example"
+
+
+@pytest.fixture
+def settings(monkeypatch: pytest.MonkeyPatch) -> Settings:
+    """Settings loaded from an environment carrying every distinctive secret."""
+    monkeypatch.setenv("CHAOS_DATABASE_URL", DATABASE_URL)
+    monkeypatch.setenv("CHAOS_API_AUTH_TOKEN", API_TOKEN)
+    monkeypatch.setenv("CHAOS_CLAUDE_API_KEY", CLAUDE_KEY)
+    return load_settings()
+
+
+# --------------------------------------------------------------------------
+# Typed values and defaults
+# --------------------------------------------------------------------------
+
+
+def test_api_binds_to_localhost_by_default(settings: Settings) -> None:
+    # The design pins a localhost bind so the control plane is not exposed.
+    assert settings.api_host == "127.0.0.1"
+    assert settings.api_port == 8000
+
+
+def test_optional_settings_fall_back_to_safe_non_secret_defaults(
+    settings: Settings,
+) -> None:
+    # Assert
+    assert settings.environment is Environment.LOCAL
+    assert settings.log_level is LogLevel.INFO
+    assert settings.claude_model_id == DEFAULT_CLAUDE_MODEL_ID
+    assert str(settings.prometheus_base_url).rstrip("/") == "http://localhost:9090"
+    assert str(settings.tempo_base_url).rstrip("/") == "http://localhost:3200"
+    assert str(settings.loki_base_url).rstrip("/") == "http://localhost:3100"
+
+
+def test_environment_and_log_level_are_parsed_into_enums(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    monkeypatch.setenv("CHAOS_ENVIRONMENT", "ci")
+    monkeypatch.setenv("CHAOS_LOG_LEVEL", "DEBUG")
+
+    # Act
+    loaded = load_settings()
+
+    # Assert
+    assert loaded.environment is Environment.CI
+    assert loaded.log_level is LogLevel.DEBUG
+
+
+def test_secret_values_are_readable_only_through_get_secret_value(
+    settings: Settings,
+) -> None:
+    # Assert
+    assert settings.database_url.get_secret_value() == DATABASE_URL
+    assert settings.api_auth_token.get_secret_value() == API_TOKEN
+    assert settings.claude_api_key is not None
+    assert settings.claude_api_key.get_secret_value() == CLAUDE_KEY
+
+
+def test_ai_analysis_is_disabled_when_no_claude_key_is_configured() -> None:
+    # The design makes AI analysis optional: a run completes without a key.
+    loaded = load_settings()
+
+    assert loaded.claude_api_key is None
+    assert loaded.is_ai_analysis_enabled is False
+
+
+def test_ai_analysis_is_enabled_when_a_claude_key_is_configured(
+    settings: Settings,
+) -> None:
+    assert settings.is_ai_analysis_enabled is True
+
+
+def test_settings_are_immutable(settings: Settings) -> None:
+    # Arrange / Act / Assert
+    with pytest.raises(Exception):  # pydantic raises ValidationError on a frozen model
+        settings.api_port = 9999  # type: ignore[misc]
+
+
+# --------------------------------------------------------------------------
+# Fail fast, naming the variable
+# --------------------------------------------------------------------------
+
+
+def test_loading_names_the_single_missing_variable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    monkeypatch.delenv("CHAOS_DATABASE_URL")
+
+    # Act
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    # Assert
+    assert "CHAOS_DATABASE_URL" in str(raised.value)
+    assert "CHAOS_API_AUTH_TOKEN" not in str(raised.value)
+
+
+def test_loading_names_every_missing_variable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    monkeypatch.delenv("CHAOS_DATABASE_URL")
+    monkeypatch.delenv("CHAOS_API_AUTH_TOKEN")
+
+    # Act
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    # Assert
+    message = str(raised.value)
+    assert "CHAOS_DATABASE_URL" in message
+    assert "CHAOS_API_AUTH_TOKEN" in message
+
+
+def test_an_out_of_range_port_is_refused_and_named(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    monkeypatch.setenv("CHAOS_API_PORT", "70000")
+
+    # Act
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    # Assert
+    assert "CHAOS_API_PORT" in str(raised.value)
+
+
+def test_a_database_url_that_is_not_postgres_is_refused_without_echoing_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    monkeypatch.setenv("CHAOS_DATABASE_URL", f"mysql://chaos:{DB_PASSWORD}@localhost/chaos")
+
+    # Act
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    # Assert: the variable is named, the credential inside it is not shown.
+    assert "CHAOS_DATABASE_URL" in str(raised.value)
+    assert DB_PASSWORD not in str(raised.value)
+
+
+def test_a_short_api_auth_token_is_refused_without_echoing_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    monkeypatch.setenv("CHAOS_API_AUTH_TOKEN", "short")
+
+    # Act
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    # Assert
+    assert "CHAOS_API_AUTH_TOKEN" in str(raised.value)
+    assert "short" not in str(raised.value)
+
+
+def test_a_floating_model_alias_is_refused_because_the_model_must_be_pinned(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange: the design pins the model version, so an alias is not a pin.
+    monkeypatch.setenv("CHAOS_CLAUDE_MODEL_ID", "claude-sonnet-latest")
+
+    # Act
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    # Assert
+    assert "CHAOS_CLAUDE_MODEL_ID" in str(raised.value)
+
+
+def test_a_blank_claude_key_is_refused_rather_than_read_as_disabled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange: an empty value is a mistake, not a decision to disable AI.
+    monkeypatch.setenv("CHAOS_CLAUDE_API_KEY", "   ")
+
+    # Act
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    # Assert
+    assert "CHAOS_CLAUDE_API_KEY" in str(raised.value)
+
+
+def test_a_blank_model_id_is_refused_and_named(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("CHAOS_CLAUDE_MODEL_ID", "  ")
+
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    assert "CHAOS_CLAUDE_MODEL_ID" in str(raised.value)
+
+
+def test_a_blank_api_host_is_refused_and_named(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("CHAOS_API_HOST", "")
+
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    assert "CHAOS_API_HOST" in str(raised.value)
+
+
+def test_an_unknown_log_level_is_refused_and_named(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("CHAOS_LOG_LEVEL", "CHATTY")
+
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    assert "CHAOS_LOG_LEVEL" in str(raised.value)
+
+
+# --------------------------------------------------------------------------
+# No secret is printable
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("secret", SECRET_VALUES)
+def test_repr_and_str_of_the_settings_object_hide_every_secret(
+    settings: Settings, secret: str
+) -> None:
+    assert secret not in repr(settings)
+    assert secret not in str(settings)
+
+
+@pytest.mark.parametrize(
+    ("field_name", "secret"),
+    [
+        ("database_url", DB_PASSWORD),
+        ("api_auth_token", API_TOKEN),
+        ("claude_api_key", CLAUDE_KEY),
+    ],
+)
+def test_repr_and_str_of_each_secret_field_hide_its_value(
+    settings: Settings, field_name: str, secret: str
+) -> None:
+    # Arrange
+    value = getattr(settings, field_name)
+
+    # Assert
+    assert secret not in repr(value)
+    assert secret not in str(value)
+    assert secret not in f"{value}"
+
+
+@pytest.mark.parametrize("secret", SECRET_VALUES)
+def test_serialising_the_settings_never_emits_a_secret(
+    settings: Settings, secret: str
+) -> None:
+    assert secret not in str(settings.model_dump())
+    assert secret not in settings.model_dump_json()
+
+
+def test_describe_settings_redacts_every_secret_field(settings: Settings) -> None:
+    # Act
+    described = describe_settings(settings)
+
+    # Assert
+    assert described["database_url"] == REDACTED
+    assert described["api_auth_token"] == REDACTED
+    assert described["claude_api_key"] == REDACTED
+    assert described["api_host"] == "127.0.0.1"
+    assert described["claude_model_id"] == DEFAULT_CLAUDE_MODEL_ID
+    assert set(described) == set(Settings.model_fields)
+
+
+def test_describe_settings_marks_an_unconfigured_secret_as_unset() -> None:
+    # Arrange: no Claude key in the baseline environment.
+    loaded = load_settings()
+
+    # Assert
+    assert describe_settings(loaded)["claude_api_key"] == UNSET
+
+
+@pytest.mark.parametrize("secret", SECRET_VALUES)
+def test_logging_the_settings_never_writes_a_secret(
+    settings: Settings, secret: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Arrange
+    caplog.set_level(logging.DEBUG)
+
+    # Act
+    log_settings(settings)
+
+    # Assert
+    assert caplog.records, "log_settings wrote no record"
+    assert secret not in caplog.text
+    for record in caplog.records:
+        assert secret not in record.getMessage()
+
+
+def test_logging_the_settings_still_reports_the_useful_fields(
+    settings: Settings, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.DEBUG)
+
+    log_settings(settings)
+
+    assert "local" in caplog.text
+    assert DEFAULT_CLAUDE_MODEL_ID in caplog.text
+
+
+# --------------------------------------------------------------------------
+# The example file and the ignore rule
+# --------------------------------------------------------------------------
+
+
+def _documented_variables() -> set[str]:
+    lines = ENV_EXAMPLE.read_text().splitlines()
+    return {
+        line.split("=", 1)[0].strip()
+        for line in lines
+        if "=" in line and not line.lstrip().startswith("#")
+    }
+
+
+def test_env_example_documents_every_setting() -> None:
+    # Arrange
+    expected = {f"{ENV_PREFIX}{name.upper()}" for name in Settings.model_fields}
+
+    # Assert
+    assert _documented_variables() == expected
+
+
+def test_env_example_carries_placeholders_rather_than_credentials() -> None:
+    # Arrange
+    lines = [
+        line
+        for line in ENV_EXAMPLE.read_text().splitlines()
+        if "=" in line and not line.lstrip().startswith("#")
+    ]
+    secret_lines = [
+        line
+        for line in lines
+        if "DATABASE_URL" in line or "TOKEN" in line or "API_KEY" in line
+    ]
+
+    # Assert
+    assert secret_lines
+    assert all("replace-me" in line for line in secret_lines)
+
+
+def test_dotenv_files_are_git_ignored() -> None:
+    # Arrange
+    ignored = {
+        line.strip() for line in (REPO_ROOT / ".gitignore").read_text().splitlines()
+    }
+
+    # Assert
+    assert ".env" in ignored
+
+
+@pytest.mark.parametrize(
+    ("variable", "value", "secret"),
+    [
+        ("CHAOS_DATABASE_URL", f"mysql://chaos:{DB_PASSWORD}@localhost/chaos", DB_PASSWORD),
+        ("CHAOS_API_AUTH_TOKEN", "rejected-token", "rejected-token"),
+    ],
+)
+def test_the_whole_traceback_of_a_rejected_secret_is_free_of_its_value(
+    monkeypatch: pytest.MonkeyPatch, variable: str, value: str, secret: str
+) -> None:
+    # Arrange: pydantic's own ValidationError quotes the rejected input, so
+    # the loader must not chain it. This checks the rendered traceback, not
+    # only the message.
+    monkeypatch.setenv(variable, value)
+
+    # Act
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+    rendered = "".join(
+        traceback.format_exception(
+            type(raised.value), raised.value, raised.value.__traceback__
+        )
+    )
+
+    # Assert
+    assert variable in rendered
+    assert secret not in rendered
+    assert "ValidationError" not in rendered

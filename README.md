@@ -42,6 +42,23 @@ The frontend thresholds are **per file** and apply both globally and to
 untested file hide behind its covered neighbours, and globs alone would stop
 gating any code moved out of those two directories.
 
+### Configuration
+
+The backend reads typed settings from the environment under the `CHAOS_`
+prefix. `backend/.env.example` lists every variable with placeholder values;
+copy it to `backend/.env`, which is git-ignored, and fill it in. Set
+`CHAOS_ENV_FILE` to read a different file.
+
+`CHAOS_DATABASE_URL` and `CHAOS_API_AUTH_TOKEN` are required and have no
+defaults, because any default would be either a hardcoded secret or a silent
+connection to the wrong system. The application refuses to start without them
+and names each variable it could not find. Every other variable has a safe,
+non-secret default: the API binds to `127.0.0.1` and AI analysis stays off
+until a Claude API key is configured.
+
+Secrets are held as `SecretStr`, so they are masked in reprs, JSON dumps,
+logs and error messages. Nothing in the backend ever logs a secret value.
+
 ### Running the two halves together
 
 ```bash

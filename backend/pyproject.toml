@@ -9,6 +9,7 @@ description = "AI-Assisted Chaos Engineering and Distributed Reliability Analysi
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115",
+  "pydantic-settings>=2.6",
   "uvicorn[standard]>=0.32",
 ]
 
