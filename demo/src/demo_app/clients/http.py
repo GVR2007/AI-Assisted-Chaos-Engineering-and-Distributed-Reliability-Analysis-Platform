@@ -16,6 +16,9 @@ from ..execute import ConcurrencyGate, call_with_policy
 from ..policies import HopPolicy
 
 SERVER_ERROR_FLOOR = 500
+# How much of a refusal body travels back with the error. Enough to say
+# what was refused, bounded so a large body cannot become the log.
+REJECTION_DETAIL_LENGTH = 200
 
 
 class ResilientHttpClient:
@@ -90,6 +93,8 @@ class ResilientHttpClient:
             )
         if response.is_error:
             raise UpstreamRejected(
-                self._policy.name, response.status_code, response.text[:200]
+                self._policy.name,
+                response.status_code,
+                response.text[:REJECTION_DETAIL_LENGTH],
             )
         return response.json()

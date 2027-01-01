@@ -10,6 +10,7 @@ also stayed at WARNING, so `logger.info` reached nothing anywhere.
 from __future__ import annotations
 
 import logging
+import os
 
 import pytest
 
@@ -19,6 +20,26 @@ from demo_app.telemetry import (
     configure_telemetry,
     reset_for_tests,
 )
+
+
+EXPORT_TIMEOUT_ENV = "OTEL_EXPORTER_OTLP_TIMEOUT"
+
+
+@pytest.fixture(autouse=True)
+def _short_export_timeout():
+    """Bound how long a shutdown waits on an endpoint nothing is listening to.
+
+    The exporters read this when they are constructed. Without it, tearing
+    down a provider pointed at a dead endpoint spends the default 30s
+    retrying, which turned a 5s suite into a 26s one.
+    """
+    previous = os.environ.get(EXPORT_TIMEOUT_ENV)
+    os.environ[EXPORT_TIMEOUT_ENV] = "1"
+    yield
+    if previous is None:
+        os.environ.pop(EXPORT_TIMEOUT_ENV, None)
+    else:
+        os.environ[EXPORT_TIMEOUT_ENV] = previous
 
 
 @pytest.fixture(autouse=True)

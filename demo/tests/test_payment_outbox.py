@@ -248,3 +248,89 @@ async def test_the_sweep_survives_a_database_that_is_down() -> None:
     # Act / Assert
     async with app.router.lifespan_context(app):
         await asyncio.sleep(0)
+
+
+async def test_a_failure_to_record_the_status_does_not_fail_the_order(
+    client_factory, caplog
+) -> None:
+    """The order is written and the response is owed; the sweep catches up.
+
+    A pool that answers the insert and then refuses the status update is the
+    narrow window between the two writes.
+    """
+    # Arrange
+    import logging
+
+    caplog.set_level(logging.INFO)
+
+    class InsertThenRefuse(FakePool):
+        async def execute(self, query: str, *args: object) -> object:
+            self.calls.append(("execute", query, args))
+            raise OSError("postgres went away")
+
+    # Act
+    response = await client_factory(
+        _orders_app(InsertThenRefuse(), FakeRedis())
+    ).post("/orders", json=ORDER)
+
+    # Assert: still a 201, and the failure is stated rather than swallowed.
+    assert response.status_code == 201
+    assert any(record.levelno >= logging.ERROR for record in caplog.records)
+    assert "payment status" in caplog.text
+
+
+async def test_an_insert_that_returns_no_row_is_a_dependency_failure(
+    client_factory,
+) -> None:
+    """RETURNING always yields a row; nothing back means the write did not
+    happen, which must be a 503 rather than an order with no fields."""
+
+    # Arrange
+    class SilentPool(FakePool):
+        async def fetchrow(self, query: str, *args: object) -> object:
+            self.calls.append(("fetchrow", query, args))
+            return None
+
+    # Act
+    response = await client_factory(_orders_app(SilentPool(), FakeRedis())).post(
+        "/orders", json=ORDER
+    )
+
+    # Assert
+    assert response.status_code == 503
+
+
+async def test_the_sweep_logs_a_failure_and_keeps_running(caplog) -> None:
+    # Arrange
+    import logging
+
+    from demo_app.services.orders import sweep_outbox_forever
+
+    caplog.set_level(logging.INFO)
+    deps = orders.OrdersDeps(
+        inventory=ResilientHttpClient(
+            ORDERS_TO_INVENTORY,
+            client=httpx.AsyncClient(
+                transport=httpx.MockTransport(
+                    lambda _: httpx.Response(200, json=STOCK_OK)
+                ),
+                base_url="http://inventory.test",
+            ),
+        ),
+        repository=OrderRepository(
+            FakePool(error=OSError("postgres down")), ORDERS_TO_POSTGRES
+        ),
+        payments=PaymentsPublisher(FakeRedis(), ORDERS_TO_PAYMENTS),
+    )
+
+    # Act
+    task = asyncio.create_task(sweep_outbox_forever(deps, interval_seconds=0))
+    for _ in range(50):
+        if "outbox sweep failed" in caplog.text:
+            break
+        await asyncio.sleep(0)
+    task.cancel()
+    await asyncio.gather(task, return_exceptions=True)
+
+    # Assert
+    assert "outbox sweep failed" in caplog.text

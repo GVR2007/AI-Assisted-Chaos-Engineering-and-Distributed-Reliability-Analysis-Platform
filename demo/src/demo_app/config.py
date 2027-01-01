@@ -24,6 +24,12 @@ PAYMENTS_GROUP = "payments-workers"
 SKU_PATTERN = r"^[A-Za-z0-9_-]+$"
 SKU_MAX_LENGTH = 64
 
+# The same bounds on both request models. The gateway must not accept an
+# order that orders would refuse, nor refuse one it would take, so the
+# numbers live here once rather than twice.
+MAX_QUANTITY = 1000
+MAX_AMOUNT_CENTS = 10_000_000
+
 
 class ConfigError(RuntimeError):
     """A required environment variable is missing or unusable."""
@@ -48,6 +54,9 @@ def optional(name: str, default: str, environ: dict[str, str] | None = None) -> 
 # gRPC port, silently exports into nothing, so both are refused at load.
 OTLP_ENDPOINT_ENV = "OTEL_EXPORTER_OTLP_ENDPOINT"
 OTLP_REQUIRED_SCHEMES: tuple[str, ...] = ("http://", "https://")
+
+# The demo uses one logical Redis database and never selects another.
+REDIS_DATABASE_INDEX = 0
 
 LOG_LEVEL_ENV = "DEMO_LOG_LEVEL"
 DEFAULT_LOG_LEVEL = "INFO"
@@ -146,7 +155,7 @@ def _redis_url(environ: dict[str, str] | None) -> str:
     port = optional("DEMO_REDIS_PORT", "6379", environ)
     password = optional("DEMO_REDIS_PASSWORD", "", environ)
     userinfo = f":{_credential(password)}@" if password else ""
-    return f"redis://{userinfo}{host}:{port}/0"
+    return f"redis://{userinfo}{host}:{port}/{REDIS_DATABASE_INDEX}"
 
 
 def load_settings(

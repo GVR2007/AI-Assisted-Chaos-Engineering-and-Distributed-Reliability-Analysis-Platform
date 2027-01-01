@@ -225,3 +225,15 @@ async def test_the_lifespan_reclaims_before_serving() -> None:
     # Assert: the abandoned message settled without anyone replaying it.
     assert recorder.recorded == ["order-1"]
     assert redis.acked == ["1-0"]
+
+
+async def test_pending_count_is_zero_when_the_broker_reports_nothing() -> None:
+    """XPENDING answers with no summary on a group that has seen no traffic."""
+
+    # Arrange
+    class NoSummaryRedis(FakeRedis):
+        async def xpending(self, name: str, groupname: str) -> Any:
+            return None
+
+    # Act / Assert
+    assert await _consumer(NoSummaryRedis(), Recorder()).pending_count() == 0

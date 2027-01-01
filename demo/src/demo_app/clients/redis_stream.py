@@ -39,6 +39,11 @@ STREAM_MAX_LENGTH = 10_000
 # short enough that a cleared fault settles within a demo (issue #10).
 RECLAIM_MIN_IDLE_MS = 30_000
 RECLAIM_BATCH = 16
+
+# One new-message read: how many entries at most, and how long to wait on
+# an empty stream before returning so the loop can sweep and report.
+POLL_BATCH = 16
+POLL_BLOCK_MS = 1000
 RECLAIM_START_ID = "0-0"
 
 # Redis answers a read against a group that does not exist with NOGROUP. The
@@ -274,7 +279,9 @@ class PaymentsConsumer:
             logger.info("redelivered %d pending payment message(s)", processed)
         return processed
 
-    async def poll_once(self, count: int = 16, block_ms: int = 1000) -> int:
+    async def poll_once(
+        self, count: int = POLL_BATCH, block_ms: int = POLL_BLOCK_MS
+    ) -> int:
         """Read one batch and return how many messages were processed.
 
         A group that has gone missing is recreated and the poll returns

@@ -39,6 +39,9 @@ METRICS_PATH = "/v1/metrics"
 LOGS_PATH = "/v1/logs"
 
 _configured: set[str] = set()
+# Providers this module created, so a test can shut their background
+# exporter threads down instead of leaving them retrying after the run.
+_providers: list[Any] = []
 _logger = logging.getLogger(__name__)
 
 
@@ -53,6 +56,7 @@ def _resource(settings: TelemetrySettings) -> Resource:
 
 def _install_tracing(settings: TelemetrySettings, resource: Resource) -> None:
     provider = TracerProvider(resource=resource)
+    _providers.append(provider)
     if settings.otlp_endpoint:
         exporter = OTLPSpanExporter(endpoint=settings.otlp_endpoint + TRACES_PATH)
         provider.add_span_processor(BatchSpanProcessor(exporter))
@@ -96,6 +100,7 @@ def _install_console_logging(settings: TelemetrySettings) -> None:
 
 def _install_logging(settings: TelemetrySettings, resource: Resource) -> None:
     provider = LoggerProvider(resource=resource)
+    _providers.append(provider)
     set_logger_provider(provider)
     if not settings.otlp_endpoint:
         return
@@ -137,8 +142,21 @@ def configure_telemetry(settings: TelemetrySettings) -> None:
 
 
 def reset_for_tests() -> None:
-    """Forget which services were configured. Tests only."""
+    """Forget which services were configured, and stop their exporters.
+
+    Tests only. Without the shutdown, a test that configures an endpoint
+    leaves batch processors retrying it on background threads for the rest of
+    the run, which prints export failures long after the test that caused
+    them. A suite that routinely prints ERROR teaches people to ignore ERROR,
+    which is the habit issue #8 exists to prevent.
+    """
     _configured.clear()
+    while _providers:
+        provider = _providers.pop()
+        try:
+            provider.shutdown()
+        except Exception:  # noqa: BLE001 - teardown must not fail a test
+            pass
 
 
 def inject_trace_context(carrier: dict[str, str]) -> dict[str, str]:

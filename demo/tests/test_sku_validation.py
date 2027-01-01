@@ -120,3 +120,25 @@ async def test_an_ordinary_sku_is_still_accepted(client_factory) -> None:
         "/stock/demo-sprocket",
         "/stock/SKU_123",
     ]
+
+
+async def test_the_two_services_enforce_the_same_request_bounds() -> None:
+    """The gateway must not accept an order that orders would refuse.
+
+    Both models read the same constants, so this asserts they really do --
+    a duplicated literal was how they could drift.
+    """
+    # Arrange
+    from demo_app.services.gateway import CheckoutRequest
+    from demo_app.services.orders import OrderRequest
+
+    def bounds(model: type) -> dict[str, str]:
+        # Compared by repr: pydantic's constraint objects do not define
+        # equality, so identical constraints are different instances.
+        return {
+            name: f"{field.annotation} {sorted(repr(m) for m in field.metadata)}"
+            for name, field in model.model_fields.items()
+        }
+
+    # Assert
+    assert bounds(CheckoutRequest) == bounds(OrderRequest)

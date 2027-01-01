@@ -22,6 +22,10 @@ INVENTORY = os.environ.get("DEMO_INVENTORY_URL_HOST", "http://localhost:18082")
 PAYMENTS = os.environ.get("DEMO_PAYMENTS_URL_HOST", "http://localhost:18083")
 ORDERS = os.environ.get("DEMO_ORDERS_URL_HOST", "http://localhost:18081")
 SETTLEMENT_TIMEOUT_SECONDS = 15.0
+REQUEST_TIMEOUT_SECONDS = 10.0
+SETTLEMENT_POLL_SECONDS = 0.5
+# The payments service answers 404 until the consumer has settled the row.
+NOT_FOUND = 404
 
 
 def _request(url: str, payload: dict[str, object] | None = None) -> dict[str, object]:
@@ -29,7 +33,9 @@ def _request(url: str, payload: dict[str, object] | None = None) -> dict[str, ob
     request = urllib.request.Request(  # noqa: S310 - fixed localhost endpoints
         url, data=data, headers={"Content-Type": "application/json"}
     )
-    with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310
+    with urllib.request.urlopen(  # noqa: S310
+        request, timeout=REQUEST_TIMEOUT_SECONDS
+    ) as response:
         return json.loads(response.read())
 
 
@@ -39,9 +45,9 @@ def _wait_for_payment(order_id: str) -> dict[str, object] | None:
         try:
             return _request(f"{PAYMENTS}/payments/{order_id}")
         except urllib.error.HTTPError as exc:
-            if exc.code != 404:
+            if exc.code != NOT_FOUND:
                 raise
-            time.sleep(0.5)
+            time.sleep(SETTLEMENT_POLL_SECONDS)
     return None
 
 
