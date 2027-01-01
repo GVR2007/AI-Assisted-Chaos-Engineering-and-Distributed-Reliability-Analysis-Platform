@@ -27,6 +27,8 @@ from chaos_platform.settings import (
     describe_settings,
     load_settings,
     log_settings,
+    log_unknown_variables,
+    unknown_variables,
 )
 
 DB_PASSWORD = "unmistakable-database-password"
@@ -39,6 +41,7 @@ DATABASE_URL = f"postgresql://chaos:{DB_PASSWORD}@localhost:5432/chaos"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 ENV_EXAMPLE = BACKEND_ROOT / ".env.example"
+_EMPTY_FIXTURE = str(Path(__file__).resolve().parent / "fixtures" / "empty_env_file")
 
 
 @pytest.fixture
@@ -755,3 +758,75 @@ def test_a_secret_rejected_from_the_env_file_is_not_echoed(
     # Assert
     assert "CHAOS_DATABASE_URL" in str(raised.value)
     assert "file-secret-pw" not in str(raised.value)
+
+
+# --- F12: a misspelled variable must not pass unnoticed ---
+
+
+def test_unknown_chaos_variables_are_reported(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: a plausible typo of an optional variable.
+    monkeypatch.setenv("CHAOS_API_PRT", "9000")
+
+    # Act
+    unknown = unknown_variables()
+
+    # Assert
+    assert "CHAOS_API_PRT" in unknown
+
+
+def test_known_variables_are_not_reported(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange
+    monkeypatch.setenv("CHAOS_API_PORT", "9000")
+    monkeypatch.setenv("CHAOS_ENV_FILE", _EMPTY_FIXTURE)
+
+    # Act
+    unknown = unknown_variables()
+
+    # Assert: the bootstrap variable is legitimate despite not being a field.
+    assert "CHAOS_API_PORT" not in unknown
+    assert "CHAOS_ENV_FILE" not in unknown
+
+
+@pytest.mark.parametrize(
+    "owned_elsewhere",
+    ["CHAOS_PLATFORM_DATABASE_URL", "CHAOS_TEST_DATABASE_URL", "CHAOS_TEST_POSTGRES_PORT"],
+)
+def test_variables_owned_by_other_components_are_reported_not_rejected(
+    monkeypatch: pytest.MonkeyPatch, owned_elsewhere: str
+) -> None:
+    # Arrange: other tasks introduce their own CHAOS_* variables. Refusing
+    # them would stop the platform booting once those land, so the loader
+    # reports and continues.
+    monkeypatch.setenv(owned_elsewhere, "x")
+
+    # Act / Assert
+    assert owned_elsewhere in unknown_variables()
+    assert load_settings() is not None
+
+
+def test_a_typo_is_warned_about_rather_than_ignored(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Arrange
+    monkeypatch.setenv("CHAOS_API_PRT", "9000")
+
+    # Act
+    with caplog.at_level(logging.WARNING):
+        log_unknown_variables()
+
+    # Assert
+    assert "CHAOS_API_PRT" in caplog.text
+
+
+def test_nothing_is_warned_about_when_every_variable_is_recognised(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Arrange: the baseline fixture leaves only recognised variables set.
+    monkeypatch.delenv("CHAOS_API_PRT", raising=False)
+
+    # Act
+    with caplog.at_level(logging.WARNING):
+        log_unknown_variables()
+
+    # Assert
+    assert caplog.text == ""

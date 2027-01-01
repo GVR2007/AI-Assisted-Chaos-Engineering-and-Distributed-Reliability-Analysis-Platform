@@ -256,6 +256,34 @@ def describe_settings(settings: Settings) -> dict[str, str]:
     return {name: _describe_value(getattr(settings, name)) for name in fields}
 
 
+def unknown_variables() -> list[str]:
+    """CHAOS_* variables present in the environment that no setting claims.
+
+    Reported rather than refused. Other components own their own CHAOS_*
+    variables - the database tooling defines several - so refusing unknown
+    names would stop the platform booting as soon as those land. A misspelled
+    optional variable otherwise takes its default in silence.
+    """
+    known = {f"{ENV_PREFIX}{name.upper()}" for name in Settings.model_fields}
+    known.add(ENV_FILE_VARIABLE)
+    return sorted(
+        name
+        for name in os.environ
+        if name.upper().startswith(ENV_PREFIX) and name.upper() not in known
+    )
+
+
+def log_unknown_variables(logger: logging.Logger | None = None) -> None:
+    """Warn about CHAOS_* variables nothing reads, so a typo is visible."""
+    unknown = unknown_variables()
+    if unknown:
+        (logger or LOGGER).warning(
+            "ignoring unrecognised environment variables: %s; "
+            "check for a typo if one of these was meant to configure the platform",
+            ", ".join(unknown),
+        )
+
+
 def configure_logging(settings: Settings) -> None:
     """Apply the configured level and attach a handler, once.
 
