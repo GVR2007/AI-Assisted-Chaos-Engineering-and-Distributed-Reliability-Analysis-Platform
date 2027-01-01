@@ -29,6 +29,13 @@ _tracer = trace.get_tracer("demo_app.payments")
 # Bounds the stream so an unconsumed backlog cannot exhaust Redis memory.
 STREAM_MAX_LENGTH = 10_000
 
+# How long an entry must sit unacknowledged before another poll may take it
+# over. Long enough that a message being worked on right now is left alone,
+# short enough that a cleared fault settles within a demo (issue #10).
+RECLAIM_MIN_IDLE_MS = 30_000
+RECLAIM_BATCH = 16
+RECLAIM_START_ID = "0-0"
+
 
 class StreamRedisLike(Protocol):
     """The slice of ``redis.asyncio.Redis`` the stream hop uses."""
@@ -51,6 +58,19 @@ class StreamRedisLike(Protocol):
     ) -> Any: ...
 
     async def xack(self, name: str, groupname: str, *ids: Any) -> Any: ...
+
+    async def xautoclaim(
+        self,
+        name: str,
+        groupname: str,
+        consumername: str,
+        min_idle_time: int,
+        start_id: str = "0-0",
+        count: int | None = None,
+        justid: bool = False,
+    ) -> Any: ...
+
+    async def xpending(self, name: str, groupname: str) -> Any: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,6 +163,53 @@ class PaymentsConsumer:
         except Exception as exc:  # noqa: BLE001 - BUSYGROUP is the normal case
             if "BUSYGROUP" not in str(exc):
                 raise
+
+    async def start(self) -> int:
+        """Create the group, then take over whatever a past life left pending.
+
+        A restart used to abandon every unacknowledged message: the consumer
+        read only new entries, so a fault that failed one write kept it
+        pending for good (issue #10).
+        """
+        await self.ensure_group()
+        return await self.reclaim_pending(min_idle_ms=0)
+
+    async def pending_count(self) -> int:
+        """How many entries are delivered but not acknowledged.
+
+        This is the lag design section 7 names as this hop's symptom, and it
+        read zero while a message sat pending for ever.
+        """
+        summary = await self._redis.xpending(self._stream, self._group)
+        if not summary:
+            return 0
+        return int(summary["pending"])
+
+    async def reclaim_pending(
+        self,
+        min_idle_ms: int = RECLAIM_MIN_IDLE_MS,
+        count: int = RECLAIM_BATCH,
+    ) -> int:
+        """Take over pending entries and try them again.
+
+        A message that fails again is left pending exactly as before, so this
+        is a redelivery path and never an acknowledge-and-lose one.
+        """
+        _cursor, messages, *_rest = await self._redis.xautoclaim(
+            self._stream,
+            self._group,
+            self._consumer_name,
+            min_idle_time=min_idle_ms,
+            start_id=RECLAIM_START_ID,
+            count=count,
+        )
+        processed = 0
+        for message_id, fields in messages or []:
+            if await self._handle(message_id, _decode_fields(fields)):
+                processed += 1
+        if processed:
+            logger.info("redelivered %d pending payment message(s)", processed)
+        return processed
 
     async def poll_once(self, count: int = 16, block_ms: int = 1000) -> int:
         """Read one batch and return how many messages were processed."""

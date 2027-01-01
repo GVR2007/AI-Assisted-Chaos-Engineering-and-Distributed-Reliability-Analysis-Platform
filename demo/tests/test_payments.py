@@ -156,6 +156,12 @@ async def test_the_poll_loop_survives_a_broker_failure() -> None:
             await asyncio.sleep(0.01)
             return 0
 
+        async def reclaim_pending(self) -> int:
+            return 0
+
+        async def pending_count(self) -> int:
+            return 0
+
     consumer = FlakyConsumer()
     task = asyncio.create_task(consume_forever(consumer))  # type: ignore[arg-type]
 

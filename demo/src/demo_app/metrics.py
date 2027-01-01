@@ -10,7 +10,10 @@ from __future__ import annotations
 from functools import cache
 
 from opentelemetry import metrics
+# The synchronous gauge is still provisional in the 1.4x API, where it is
+# exported as `_Gauge`. `create_gauge` itself is public and returns it.
 from opentelemetry.metrics import Counter, Histogram
+from opentelemetry.metrics import _Gauge as Gauge
 
 INSTRUMENTATION_NAME = "demo_app.hops"
 
@@ -57,4 +60,29 @@ def hop_duration() -> Histogram:
         "demo_hop_duration",
         unit="s",
         description="Duration of a dependency hop attempt",
+    )
+
+
+@cache
+def payments_pending() -> Gauge:
+    """Payment messages delivered to the consumer but not yet acknowledged.
+
+    Design section 7 names consumer lag as this hop's symptom. Without this
+    the lag was unobservable: a message could sit pending for ever while
+    every reading said zero (issue #10).
+    """
+    return _meter().create_gauge(
+        "demo_payments_pending",
+        unit="1",
+        description="Payment messages awaiting acknowledgement",
+    )
+
+
+@cache
+def payments_reclaimed() -> Counter:
+    """Pending payment messages taken back and retried."""
+    return _meter().create_counter(
+        "demo_payments_reclaimed",
+        unit="1",
+        description="Pending payment messages redelivered to a consumer",
     )

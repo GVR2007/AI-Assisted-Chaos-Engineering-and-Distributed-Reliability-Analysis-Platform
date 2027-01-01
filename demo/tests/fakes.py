@@ -58,6 +58,11 @@ class FakeRedis:
     groups: list[tuple[str, str]] = field(default_factory=list)
     group_error: BaseException | None = None
     reads: list[tuple[str, str]] = field(default_factory=list)
+    # Entries delivered to the group and not yet acknowledged. A real stream
+    # keeps these in the Pending Entries List, where they stay until they are
+    # acked or claimed -- which is the behaviour issue #10 is about.
+    delivered: dict[str, dict[str, str]] = field(default_factory=dict)
+    claims: list[str] = field(default_factory=list)
     _next_id: int = 0
 
     async def _gate(self) -> None:
@@ -113,11 +118,36 @@ class FakeRedis:
             await asyncio.sleep(min((block or 0) / 1000, 0.01))
             return []
         batch, self.stream = self.stream, []
+        # Delivered, not yet acknowledged: it is pending from here on.
+        for message_id, fields in batch:
+            self.delivered[_text(message_id)] = fields
         return [(next(iter(streams)), batch)]
 
     async def xack(self, name: str, groupname: str, *ids: Any) -> Any:
         self.acked.extend(str(one) for one in ids)
+        for one in ids:
+            self.delivered.pop(_text(one), None)
         return len(ids)
+
+    async def xautoclaim(
+        self,
+        name: str,
+        groupname: str,
+        consumername: str,
+        min_idle_time: int,
+        start_id: str = "0-0",
+        count: int | None = None,
+        justid: bool = False,
+    ) -> Any:
+        """Hand back the pending entries, as a real XAUTOCLAIM would."""
+        await self._gate()
+        self.claims.append(consumername)
+        taken = list(self.delivered.items())[: count or len(self.delivered)]
+        return ("0-0", taken, [])
+
+    async def xpending(self, name: str, groupname: str) -> Any:
+        await self._gate()
+        return {"pending": len(self.delivered)}
 
 
 class CallRecorder:
@@ -154,3 +184,10 @@ class SleepRecorder:
 
     async def __call__(self, seconds: float) -> None:
         self.waits.append(seconds)
+
+
+def _text(value: Any) -> str:
+    """Message ids arrive as bytes from a real driver and str from this fake."""
+    if isinstance(value, bytes):
+        return value.decode(errors="replace")
+    return str(value)

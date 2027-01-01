@@ -16,6 +16,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException
 
+from .. import metrics
 from ..clients.postgres import PaymentRepository
 from ..clients.redis_stream import PaymentRequest, PaymentsConsumer
 from ..errors import DependencyError
@@ -25,6 +26,11 @@ from .common import add_identity_routes, as_http_error
 SERVICE_NAME = "payments"
 NOT_FOUND = 404
 POLL_ERROR_BACKOFF_SECONDS = 1.0
+
+# How many new-message polls pass between sweeps of the pending list. The
+# sweep costs one round trip, so it is not worth doing on every poll, but a
+# fault that clears must settle within a demo (issue #10).
+POLLS_BETWEEN_RECLAIMS = 10
 
 logger = logging.getLogger(__name__)
 
@@ -48,11 +54,25 @@ def make_recorder(repository: PaymentRepository) -> Any:
     return record
 
 
-async def consume_forever(consumer: PaymentsConsumer) -> None:
-    """Poll the stream until cancelled, surviving transient broker failures."""
+async def consume_forever(
+    consumer: PaymentsConsumer, *, polls_between_reclaims: int = POLLS_BETWEEN_RECLAIMS
+) -> None:
+    """Poll the stream until cancelled, surviving transient broker failures.
+
+    Every ``polls_between_reclaims`` polls it also sweeps the pending list,
+    so a message a cleared fault left behind is retried rather than abandoned,
+    and publishes the pending depth as a metric.
+    """
+    polls = 0
     while True:
         try:
             await consumer.poll_once()
+            polls += 1
+            if polls % polls_between_reclaims == 0:
+                reclaimed = await consumer.reclaim_pending()
+                if reclaimed:
+                    metrics.payments_reclaimed().add(reclaimed)
+            metrics.payments_pending().set(await consumer.pending_count())
         except asyncio.CancelledError:
             raise
         except Exception as exc:  # noqa: BLE001 - the loop must outlive Redis
@@ -67,7 +87,7 @@ def create_app(deps: PaymentsDeps, *, run_consumer: bool = True) -> FastAPI:
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         task: asyncio.Task[None] | None = None
         if run_consumer:
-            await deps.consumer.ensure_group()
+            await deps.consumer.start()
             task = asyncio.create_task(consume_forever(deps.consumer))
         try:
             yield
