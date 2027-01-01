@@ -15,6 +15,7 @@ from chaos_platform.targets import (
     DEMO_APP_CONTAINERS,
     DEMO_APP_SERVICES,
     PLATFORM_RESERVED_PREFIXES,
+    SUPPORT_CONTAINERS,
     PlatformTargetRefused,
     TargetError,
     UnknownTargetError,
@@ -98,3 +99,33 @@ def test_no_demo_target_sits_under_a_reserved_prefix() -> None:
     permanently unfaultable."""
     for container in DEMO_APP_CONTAINERS:
         assert not container.startswith(PLATFORM_RESERVED_PREFIXES), container
+
+
+# --------------------------------------------------------------------------
+# What is deliberately not a target.
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("container", sorted(SUPPORT_CONTAINERS))
+def test_a_support_container_is_not_a_fault_target(container: str) -> None:
+    """The Collector, Prometheus and the traffic driver are part of the demo
+    stack, so their absence from the allowlist would otherwise read as an
+    oversight.
+
+    Faulting the first two blinds the run rather than testing anything, and
+    faulting the third changes the measurement instead of the system under
+    test.
+    """
+    with pytest.raises(UnknownTargetError):
+        require_demo_container(container)
+
+
+def test_the_support_containers_are_not_secretly_on_the_allowlist() -> None:
+    assert SUPPORT_CONTAINERS & DEMO_APP_CONTAINERS == set()
+
+
+def test_every_support_container_is_demo_scoped() -> None:
+    """Guards the list: a name that is not a demo container would be
+    excluded from an allowlist it was never on, which proves nothing."""
+    for container in SUPPORT_CONTAINERS:
+        assert container.startswith("chaos-demo-"), container

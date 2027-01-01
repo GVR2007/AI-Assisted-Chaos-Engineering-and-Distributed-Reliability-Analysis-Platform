@@ -49,6 +49,25 @@ DEMO_APP_CONTAINERS: Final[frozenset[str]] = frozenset(
     }
 )
 
+#: Demo containers that exist but are deliberately **not** fault targets.
+#: They are part of the demo stack, so their absence from the allowlist above
+#: looks like an oversight unless it is written down:
+#:
+#: * the Collector and Prometheus (task 5) carry the evidence a run is judged
+#:   on -- faulting them blinds the run rather than testing anything;
+#: * the traffic driver (task 43) *is* the measurement -- faulting it changes
+#:   the load instead of the system under test.
+#:
+#: Listed rather than merely omitted so a test can assert the exclusion is
+#: intended, and so adding a support container later is a decision.
+SUPPORT_CONTAINERS: Final[frozenset[str]] = frozenset(
+    {
+        "chaos-demo-otel-collector",
+        "chaos-demo-prometheus",
+        "chaos-demo-traffic",
+    }
+)
+
 #: Names the platform uses for its own containers. Matching one of these is
 #: refused with its own reason, ahead of the allowlist check, so the message
 #: says what was actually attempted.
