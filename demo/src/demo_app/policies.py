@@ -3,8 +3,20 @@
 Section 7 of ``docs/superpowers/specs/2026-12-31-chaos-platform-design.md``
 fixes the propagation behaviour of four hops. Those numbers are a design
 parameter of the demo, not a tuning knob: one injected fault has to cause
-visible but bounded impact. They are declared here once, as data, so the
-services read them and the tests assert them from the same source.
+visible but bounded impact. They are declared here once so the code and the
+tests read the same source.
+
+How much of a policy is actually read at runtime differs by field, and saying
+otherwise would overstate it:
+
+- ``timeout_seconds``, ``retries``, ``backoff_seconds`` and
+  ``concurrency_limit`` drive :func:`demo_app.execute.call_with_policy`, so a
+  change here changes behaviour.
+- ``failure_status`` is read when a hop's error becomes a response.
+- ``fallback``, ``failure_mode`` and ``delivery`` are documentation the
+  invariants in ``__post_init__`` check for consistency. The inventory
+  fallback is implemented in ``services/inventory.py``, which does not
+  consult ``fallback`` to decide to use Postgres.
 
 Three hops the demo needs are not in section 7 and are declared here as
 separate policies, so none of the fixed four is bent to cover them:
@@ -82,6 +94,8 @@ GATEWAY_TO_ORDERS = HopPolicy(
     fallback=None,
     # Bounded queueing: the gateway sheds load instead of growing a queue.
     concurrency_limit=50,
+    # Chosen here, not in section 7: the section says errors surface, not with
+    # which code. A timeout is what this hop's failure is, so 504.
     failure_status=504,
 )
 
@@ -96,8 +110,10 @@ ORDERS_TO_POSTGRES = HopPolicy(
 
 ORDERS_TO_PAYMENTS = HopPolicy(
     name="orders->payments",
-    # Bounds the publish call only. A slow broker must not stall the request,
-    # and a failed publish is never an error the caller sees.
+    # Chosen here, not in section 7: the section fixes only that this hop is
+    # asynchronous. The publish still needs a bound, or a slow broker stalls
+    # the request this hop exists not to touch. A failed publish is never an
+    # error the caller sees.
     timeout_seconds=1.0,
     retries=0,
     failure_mode=FailureMode.BACKPRESSURE,

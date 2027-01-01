@@ -1,4 +1,8 @@
-"""The gateway: the only service the outside world calls.
+"""The gateway: the service a client is meant to call.
+
+Orders, inventory and payments publish a host port too, for the smoke script
+and for inspecting a fault by hand. Nothing in the demo calls them that way,
+and every published port binds loopback.
 
 Its single dependency hop is ``gateway -> orders``, fixed by section 7 at a 2s
 timeout, one retry at 200ms backoff, no fallback and a concurrency limit of 50.

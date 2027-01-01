@@ -3,7 +3,11 @@
 Section 7 makes this hop asynchronous on purpose: when payments is faulted the
 symptom must be consumer lag and backpressure, not request errors. So the
 publisher never raises into the request path, and the consumer is a separate
-loop that acknowledges only what it has written.
+loop that leaves a message pending whenever its write failed.
+
+One message is acknowledged without being written: one whose fields cannot be
+decoded at all. Retrying it would pend for ever, so it is dropped loudly, at
+ERROR, rather than blocking the entries behind it.
 
 No HTTP headers exist on this hop, so the W3C trace context travels as a field
 of the message and the consumer continues the producing trace.
