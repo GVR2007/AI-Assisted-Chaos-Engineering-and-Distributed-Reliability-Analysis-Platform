@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -178,4 +178,17 @@ def test_an_appended_entry_cannot_be_deleted(db_session: Session) -> None:
     # Act / Assert
     with pytest.raises(IntegrityError, match="append-only"):
         db_session.execute(delete(SafetyEvent).where(SafetyEvent.id == event.id))
+    db_session.rollback()
+
+
+def test_the_audit_log_cannot_be_wiped_wholesale(db_session: Session) -> None:
+    # Arrange: a FOR EACH ROW trigger does not fire on a whole-table wipe, so
+    # DELETE being blocked says nothing about whether the log can be emptied.
+    append_safety_event(db_session, actor="operator", **CONTROL_PLANE_ENTRY)
+    db_session.flush()
+    wipe = text(f"TRUNCATE TABLE {SafetyEvent.__tablename__}")  # noqa: S608
+
+    # Act / Assert
+    with pytest.raises(IntegrityError, match="append-only"):
+        db_session.execute(wipe)
     db_session.rollback()

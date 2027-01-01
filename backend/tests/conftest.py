@@ -12,7 +12,7 @@ Two ways to get one, in order of preference:
   password generated for the session, and removes it afterwards.
 
 The variable is deliberately not the application's own
-``CHAOS_PLATFORM_DATABASE_URL``: this suite drops databases, and must never
+``CHAOS_DATABASE_URL``: this suite drops databases, and must never
 inherit a URL someone exported to point at real data.
 """
 
@@ -37,6 +37,10 @@ from chaos_platform.db.engine import create_db_engine
 from project_paths import ALEMBIC_INI, MIGRATIONS_DIR
 
 EXTERNAL_URL_ENV = "CHAOS_TEST_DATABASE_URL"
+#: Opting out must be deliberate. Without this, a machine with no Postgres
+#: silently skipped every migration, round-trip and actor test - the whole of
+#: task 2's acceptance criterion - and the suite still exited 0.
+SKIP_OPT_OUT_ENV = "CHAOS_ALLOW_SKIPPING_SCHEMA_TESTS"
 POSTGRES_IMAGE = "postgres:16-alpine"
 # Deliberately not 5432: the suite must never reach a Postgres the developer
 # is using for anything else.
@@ -139,9 +143,18 @@ def _container_server() -> Iterator[PostgresServer]:
     """Start a throwaway Postgres container and yield its details."""
     reason = _unavailable_reason()
     if reason is not None:
-        pytest.skip(
+        message = (
             f"the schema tests need Postgres: set {EXTERNAL_URL_ENV}, "
             f"or make Docker usable ({reason})"
+        )
+        # Fail, do not skip. These tests ARE the acceptance criterion, so a
+        # green run without them is a false pass. Set SKIP_OPT_OUT_ENV to
+        # accept that trade deliberately.
+        if os.environ.get(SKIP_OPT_OUT_ENV, "").strip():
+            pytest.skip(message)
+        pytest.fail(
+            f"{message}. Set {SKIP_OPT_OUT_ENV}=1 to skip them deliberately.",
+            pytrace=False,
         )
 
     # Generated per session, so no test credential is ever written down.

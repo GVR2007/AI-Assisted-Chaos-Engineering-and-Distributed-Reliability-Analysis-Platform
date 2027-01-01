@@ -45,12 +45,13 @@ gating any code moved out of those two directories.
 ### Database, schema and migrations
 
 The platform stores its experiments, runs and evidence in Postgres. The
-connection URL comes from `CHAOS_PLATFORM_DATABASE_URL` and defaults to
-`postgresql+psycopg://chaos@localhost:5432/chaos_platform`, which carries no
-password: nothing in the source tree holds a credential.
+connection URL comes from `CHAOS_DATABASE_URL`, the same variable the settings
+module reads. There is deliberately no default: nothing in the source tree
+holds a credential, and a fallback here would mean an unset variable made the
+API refuse to boot while the migration tooling quietly connected to localhost.
 
 ```bash
-export CHAOS_PLATFORM_DATABASE_URL=postgresql+psycopg://chaos@localhost:5432/chaos_platform
+export CHAOS_DATABASE_URL=postgresql+psycopg://chaos@localhost:5432/chaos_platform
 make migrate          # apply every migration
 ```
 
@@ -64,8 +65,13 @@ The schema tests run against a real Postgres, because the schema relies on
 JSONB, a partial unique index and a plpgsql trigger. By default the suite
 starts its own throwaway container on port 54329 and removes it afterwards;
 set `CHAOS_TEST_DATABASE_URL` to use a server you already have, which is what
-CI does. Without either, those tests skip with the reason, and the rest of
-the suite still runs.
+CI does.
+
+Without either, those tests **fail** rather than skip. They are task 2's
+acceptance criterion — migrations applying and rolling back, the round trip of
+every model, and the safety-event actor rule — so a green run that quietly
+omitted them would be a false pass. To accept that trade deliberately, set
+`CHAOS_ALLOW_SKIPPING_SCHEMA_TESTS=1` and they skip with the reason.
 
 ### Running the two halves together
 

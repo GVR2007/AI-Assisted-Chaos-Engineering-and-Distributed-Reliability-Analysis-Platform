@@ -3,7 +3,6 @@
 from .base import Base
 from .engine import (
     DATABASE_URL_ENV,
-    DEFAULT_DATABASE_URL,
     DatabaseConfigurationError,
     create_db_engine,
     create_session_factory,
@@ -27,7 +26,6 @@ from .models import (
 
 __all__ = [
     "DATABASE_URL_ENV",
-    "DEFAULT_DATABASE_URL",
     "AiAuditRecord",
     "Base",
     "DatabaseConfigurationError",

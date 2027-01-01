@@ -8,7 +8,6 @@ from sqlalchemy.exc import IntegrityError
 
 from chaos_platform.db.engine import (
     DATABASE_URL_ENV,
-    DEFAULT_DATABASE_URL,
     DatabaseConfigurationError,
     create_db_engine,
     create_session_factory,
@@ -22,14 +21,16 @@ CONFIGURED_URL = "postgresql+psycopg://someone@db.internal:6543/chaos"
 
 
 def test_database_url_falls_back_to_the_local_default() -> None:
-    assert database_url({}) == DEFAULT_DATABASE_URL
+    with pytest.raises(DatabaseConfigurationError, match=DATABASE_URL_ENV):
+        database_url({})
 
 
 @pytest.mark.parametrize("blank", ["", "   ", "\n"])
 def test_a_blank_environment_variable_is_treated_as_unset(blank: str) -> None:
     # An exported but empty variable is a deployment mistake, not a request
     # for an empty DSN.
-    assert database_url({DATABASE_URL_ENV: blank}) == DEFAULT_DATABASE_URL
+    with pytest.raises(DatabaseConfigurationError, match=DATABASE_URL_ENV):
+        database_url({DATABASE_URL_ENV: blank})
 
 
 def test_the_environment_variable_wins_when_set() -> None:
@@ -38,7 +39,7 @@ def test_the_environment_variable_wins_when_set() -> None:
 
 def test_the_default_url_carries_no_password() -> None:
     # Nothing in the source tree may hold a credential.
-    assert parse_database_url(DEFAULT_DATABASE_URL).password is None
+    assert parse_database_url("postgresql+psycopg://chaos@localhost:5432/x").password is None
 
 
 def test_the_process_environment_is_used_when_no_mapping_is_given(

@@ -41,7 +41,7 @@ test-backend: $(BACKEND_STAMP) ## Run backend pytest with the 80% coverage gate
 test-frontend: $(FRONTEND_STAMP) ## Run frontend vitest with the 80% per-file thresholds
 	cd frontend && npm run test
 
-migrate: $(BACKEND_STAMP) ## Apply database migrations to CHAOS_PLATFORM_DATABASE_URL
+migrate: $(BACKEND_STAMP) ## Apply database migrations to CHAOS_DATABASE_URL
 	cd backend && ../$(BACKEND_PY) -m alembic upgrade head
 
 build: $(FRONTEND_STAMP) ## Build the frontend for production

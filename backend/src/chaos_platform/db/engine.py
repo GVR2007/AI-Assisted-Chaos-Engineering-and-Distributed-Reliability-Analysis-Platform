@@ -1,9 +1,10 @@
 """Engine and session construction.
 
 The connection URL comes from the environment so that nothing in the source
-tree ever holds a credential. The default points at a local Postgres with no
-password, which works under the usual local trust authentication and fails
-loudly anywhere else rather than silently using a baked-in secret.
+tree ever holds a credential. There is deliberately no default: the settings
+module refuses to boot when the variable is absent, and a second mechanism
+that quietly connected to localhost instead would make an unset variable mean
+two different things depending on which component read it first.
 """
 
 from __future__ import annotations
@@ -17,8 +18,8 @@ from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import Session, sessionmaker
 
-DATABASE_URL_ENV = "CHAOS_PLATFORM_DATABASE_URL"
-DEFAULT_DATABASE_URL = "postgresql+psycopg://chaos@localhost:5432/chaos_platform"
+#: The same variable the settings module reads, so one database has one name.
+DATABASE_URL_ENV = "CHAOS_DATABASE_URL"
 SUPPORTED_BACKEND = "postgresql"
 
 
@@ -27,14 +28,21 @@ class DatabaseConfigurationError(RuntimeError):
 
 
 def database_url(environ: Mapping[str, str] | None = None) -> str:
-    """Return the configured database URL, falling back to the local default.
+    """Return the configured database URL, or refuse.
 
-    An empty or whitespace-only variable is treated as unset: an exported but
-    blank variable is a deployment mistake, not a request for an empty DSN.
+    An empty or whitespace-only variable counts as unset: an exported but blank
+    variable is a deployment mistake, not a request for an empty DSN.
+
+    Raises:
+        DatabaseConfigurationError: when the variable is absent or blank.
     """
     source = os.environ if environ is None else environ
     configured = source.get(DATABASE_URL_ENV, "").strip()
-    return configured or DEFAULT_DATABASE_URL
+    if not configured:
+        raise DatabaseConfigurationError(
+            f"{DATABASE_URL_ENV} is not set; the platform database has no default"
+        )
+    return configured
 
 
 def parse_database_url(url: str) -> URL:
