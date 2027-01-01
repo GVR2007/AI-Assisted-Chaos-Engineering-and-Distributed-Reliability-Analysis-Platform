@@ -6,6 +6,9 @@ string conversion, an error message or a log record.
 """
 
 import logging
+import os
+import subprocess
+import sys
 import traceback
 from pathlib import Path
 
@@ -512,3 +515,36 @@ def test_describe_masks_a_credentialed_url_even_if_validation_is_bypassed() -> N
     # Assert
     assert rendered == REDACTED
     assert "bypassed-password" not in rendered
+
+
+# --- F4: the startup record must actually reach a handler ---
+
+
+def test_the_settings_record_is_emitted_by_a_real_process(
+    tmp_path: Path,
+) -> None:
+    # Arrange: a real interpreter, so no caplog handler can fake the result.
+    script = "import chaos_platform.app  # noqa: F401"
+    environment = {
+        **os.environ,
+        "CHAOS_ENV_FILE": str(tmp_path / "absent.env"),
+        "CHAOS_DATABASE_URL": "postgresql://u:p@localhost:5432/db",
+        "CHAOS_API_AUTH_TOKEN": "a-real-generated-token-0123",
+        "CHAOS_LOG_LEVEL": "INFO",
+    }
+    environment.pop("CHAOS_CLAUDE_API_KEY", None)
+
+    # Act
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        env=environment,
+        cwd=str(Path(__file__).resolve().parents[1]),
+    )
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    combined = result.stdout + result.stderr
+    assert "settings loaded" in combined
+    assert "u:p@localhost" not in combined

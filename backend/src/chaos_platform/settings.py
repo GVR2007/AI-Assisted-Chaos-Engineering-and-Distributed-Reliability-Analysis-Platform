@@ -25,6 +25,11 @@ from typing import Any, Final
 from pydantic import AnyHttpUrl, AnyUrl, Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+#: The package logger. Configuring this one parent applies the level to
+#: every module below it.
+PACKAGE_LOGGER_NAME: Final = __name__.split(".", 1)[0]
+LOG_FORMAT: Final = "%(asctime)s %(levelname)s %(name)s: %(message)s"
+
 LOGGER: Final = logging.getLogger(__name__)
 
 ENV_PREFIX: Final = "CHAOS_"
@@ -223,6 +228,21 @@ def describe_settings(settings: Settings) -> dict[str, str]:
     """
     fields = type(settings).model_fields
     return {name: _describe_value(getattr(settings, name)) for name in fields}
+
+
+def configure_logging(settings: Settings) -> None:
+    """Apply the configured level and attach a handler, once.
+
+    Without this nothing configures logging, so the package logger inherits
+    WARNING from the root and every INFO record - the startup summary included
+    - is discarded. `CHAOS_LOG_LEVEL` would also have no effect.
+    """
+    logger = logging.getLogger(PACKAGE_LOGGER_NAME)
+    logger.setLevel(settings.log_level)
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter(LOG_FORMAT))
+        logger.addHandler(handler)
 
 
 def log_settings(settings: Settings, logger: logging.Logger | None = None) -> None:

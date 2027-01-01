@@ -9,7 +9,7 @@ is the startup contract: no application is built from an invalid environment.
 from fastapi import FastAPI
 
 from . import SERVICE_NAME, __version__
-from .settings import Settings, load_settings, log_settings
+from .settings import Settings, configure_logging, load_settings, log_settings
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -25,6 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             is worse than not booting at all, so this is fatal by design.
     """
     resolved = load_settings() if settings is None else settings
+    configure_logging(resolved)
     log_settings(resolved)
 
     app = FastAPI(
