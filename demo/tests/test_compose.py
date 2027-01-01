@@ -5,6 +5,10 @@ to be separate containers with separate credentials, so this asserts the
 separation structurally: demo-scoped container, volume, network and host
 ports, credentials supplied only by ``DEMO_POSTGRES_*`` variables, and nothing
 shared with any platform compose file that exists in the repository.
+
+The cross-stack separation checks live in test_compose_separation.py, which
+proves each one bites against a crafted violation rather than looping over
+whatever files happen to exist.
 """
 
 from __future__ import annotations
@@ -19,7 +23,6 @@ from compose_support import host_ports as _host_ports
 from compose_support import variable_of as _variable_of
 
 DEMO_DIR = Path(__file__).resolve().parents[1]
-REPO_ROOT = DEMO_DIR.parent
 COMPOSE_FILE = DEMO_DIR / "docker-compose.yml"
 ENV_EXAMPLE = DEMO_DIR / ".env.example"
 
@@ -204,44 +207,3 @@ def test_the_env_example_matches_the_compose_defaults(compose: dict[str, Any]) -
             if _variable_of(value) == variable
         )
         assert documented[variable] == compose_value, variable
-
-
-def _platform_compose_files() -> list[Path]:
-    """Compose files elsewhere in the repository, if any exist yet."""
-    skip = {"node_modules", ".venv", ".git", "dist", "htmlcov"}
-    return [
-        path
-        for path in REPO_ROOT.glob("**/docker-compose*.y*ml")
-        if DEMO_DIR not in path.parents
-        and path != COMPOSE_FILE
-        and not skip & set(path.parts)
-    ]
-
-
-def test_no_platform_compose_file_shares_the_demo_database(
-    compose: dict[str, Any],
-) -> None:
-    """Holds now, and keeps holding once tasks 2 and 3 add the platform stack.
-
-    The platform's Postgres is not task 4's to build, so this asserts the
-    invariant against whatever exists: if a platform compose file appears and
-    reuses the demo's container, volume, port or credentials, this fails.
-    """
-    # Arrange
-    demo_postgres = compose["services"]["demo-postgres"]
-    demo_identity = {
-        demo_postgres["container_name"],
-        compose["volumes"]["demo-postgres-data"]["name"],
-        *(_default_of(port) for port in _host_ports(demo_postgres)),
-        *(
-            _default_of(value)
-            for key, value in demo_postgres["environment"].items()
-            if key.startswith("POSTGRES_")
-        ),
-    }
-
-    # Act / Assert
-    for path in _platform_compose_files():
-        text = path.read_text()
-        for token in demo_identity:
-            assert token not in text, f"{path} reuses the demo-app value {token!r}"
