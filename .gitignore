@@ -5,6 +5,16 @@ node_modules/
 dist/
 .env
 .env.local
+# Every env-file variant, however it is named. The example is the one
+# file that must stay tracked.
+.env.*
+*.env
+!.env.example
+!backend/.env.example
+# Editor and direnv variants that also hold real values.
+.envrc
+.env~
+env.local
 *.log
 graph-backup.json
 .sdd-scratch/
