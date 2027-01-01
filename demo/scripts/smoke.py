@@ -45,6 +45,29 @@ def _wait_for_payment(order_id: str) -> dict[str, object] | None:
     return None
 
 
+def collected_trace_ids(
+    checkout: dict[str, object],
+    order: dict[str, object],
+    stock: dict[str, object],
+    stored: dict[str, object],
+    payment: dict[str, object],
+) -> set[str]:
+    """Every trace id the run observed, the settled payment's included.
+
+    The payment id was printed but left out of the comparison, so a broken
+    async link -- the one hop with no HTTP headers to carry the context --
+    could not be detected here either. Reproduced: a fake payments service
+    returning a different trace id still printed ONE TRACE and exited 0.
+    """
+    return {
+        str(checkout["trace_id"]),
+        str(order["trace_id"]),
+        str(stock["trace_id"]),
+        str(stored["trace_id"]),
+        str(payment["trace_id"]),
+    }
+
+
 def main() -> int:
     checkout = _request(
         f"{GATEWAY}/checkout",
@@ -70,16 +93,14 @@ def main() -> int:
         return 1
     print(f"postgres  payments.trace_id={payment['trace_id']}")
 
-    trace_ids = {
-        checkout["trace_id"],
-        order["trace_id"],
-        stock["trace_id"],
-        stored["trace_id"],
-    }
+    trace_ids = collected_trace_ids(checkout, order, stock, stored, payment)
     if len(trace_ids) != 1 or "" in trace_ids:
         print(f"trace ids disagree: {sorted(trace_ids)}", file=sys.stderr)
         return 1
-    print(f"\nONE TRACE across gateway, orders and inventory: {trace_ids.pop()}")
+    print(
+        "\nONE TRACE across gateway, orders, inventory and the settled payment:"
+        f" {trace_ids.pop()}"
+    )
     return 0
 
 
