@@ -352,11 +352,15 @@ def test_logging_the_settings_still_reports_the_useful_fields(
 
 
 def _documented_variables() -> set[str]:
-    lines = ENV_EXAMPLE.read_text().splitlines()
+    """Variables the example documents, whether active or commented out.
+
+    An optional secret is shipped commented out so that copying the file does
+    not configure it, but it is still documented and must still be listed.
+    """
     return {
-        line.split("=", 1)[0].strip()
-        for line in lines
-        if "=" in line and not line.lstrip().startswith("#")
+        line.lstrip().lstrip("#").split("=", 1)[0].strip()
+        for line in ENV_EXAMPLE.read_text().splitlines()
+        if "=" in line
     }
 
 
@@ -371,9 +375,9 @@ def test_env_example_documents_every_setting() -> None:
 def test_env_example_carries_placeholders_rather_than_credentials() -> None:
     # Arrange
     lines = [
-        line
+        line.lstrip().lstrip("#")
         for line in ENV_EXAMPLE.read_text().splitlines()
-        if "=" in line and not line.lstrip().startswith("#")
+        if "=" in line
     ]
     secret_lines = [
         line
@@ -424,3 +428,38 @@ def test_the_whole_traceback_of_a_rejected_secret_is_free_of_its_value(
     assert variable in rendered
     assert secret not in rendered
     assert "ValidationError" not in rendered
+
+
+# --- F1: the published example must not be usable as real configuration ---
+
+
+def test_copying_env_example_unedited_is_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Arrange: exactly what `cp .env.example .env` produces, nothing edited.
+    env_file = tmp_path / ".env"
+    env_file.write_text(ENV_EXAMPLE.read_text())
+    for name in ("CHAOS_DATABASE_URL", "CHAOS_API_AUTH_TOKEN", "CHAOS_CLAUDE_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("CHAOS_ENV_FILE", str(env_file))
+
+    # Act / Assert: the placeholders must not pass for real credentials.
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+    assert "CHAOS_DATABASE_URL" in str(raised.value)
+    assert "CHAOS_API_AUTH_TOKEN" in str(raised.value)
+
+
+def test_the_example_does_not_enable_ai_analysis(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Arrange: the example, with only the two required values replaced.
+    env_file = tmp_path / ".env"
+    env_file.write_text(ENV_EXAMPLE.read_text())
+    monkeypatch.delenv("CHAOS_CLAUDE_API_KEY", raising=False)
+    monkeypatch.setenv("CHAOS_ENV_FILE", str(env_file))
+    monkeypatch.setenv("CHAOS_DATABASE_URL", "postgresql://u:p@localhost:5432/db")
+    monkeypatch.setenv("CHAOS_API_AUTH_TOKEN", "a-real-generated-token-0123")
+
+    # Act / Assert: AI stays off until a key is deliberately configured.
+    assert load_settings().is_ai_analysis_enabled is False

@@ -46,6 +46,9 @@ DATABASE_URL_SCHEMES: Final = (
     "postgresql+psycopg://",
     "postgresql+asyncpg://",
 )
+#: Every secret line in .env.example carries this marker. A value that
+#: still contains it was copied, not configured.
+PLACEHOLDER_MARKER: Final = "replace-me"
 MINIMUM_API_TOKEN_LENGTH: Final = 16
 MINIMUM_PORT: Final = 1
 MAXIMUM_PORT: Final = 65535
@@ -117,6 +120,22 @@ class Settings(BaseSettings):
 
     # Validators reject a value without quoting it, so the reason can be
     # shown to an operator while the value itself stays out of the message.
+
+    @field_validator("database_url", "api_auth_token", "claude_api_key", mode="after")
+    @classmethod
+    def _reject_placeholder(cls, value: SecretStr | None) -> SecretStr | None:
+        """Refuse a value copied straight out of .env.example.
+
+        The published placeholders are long enough to satisfy the other checks,
+        so without this an unedited copy boots with a credential that anyone
+        who has read the repository already knows.
+        """
+        if value is not None and PLACEHOLDER_MARKER in value.get_secret_value().lower():
+            raise ValueError(
+                f"still holds the {PLACEHOLDER_MARKER!r} placeholder from "
+                ".env.example; generate a real value"
+            )
+        return value
 
     @field_validator("database_url", mode="after")
     @classmethod
