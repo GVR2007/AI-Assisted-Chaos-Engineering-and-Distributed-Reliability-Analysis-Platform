@@ -18,12 +18,21 @@ optionally seeded from an env file. Three properties matter here:
 
 from __future__ import annotations
 
+import hmac
 import logging
 import os
 from enum import StrEnum
 from typing import Any, Final
 
-from pydantic import AnyHttpUrl, AnyUrl, Field, SecretStr, ValidationError, field_validator
+from pydantic import (
+    AnyHttpUrl,
+    AnyUrl,
+    Field,
+    SecretStr,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .dsn import PLACEHOLDER_MARKER, InvalidDatabaseUrl, validate_database_url
@@ -109,7 +118,11 @@ class Settings(BaseSettings):
 
     # Required: no safe default exists.
     database_url: SecretStr
+    #: The operator token. Holding it permits every control action.
     api_auth_token: SecretStr
+    #: The viewer token, optional. Unset means no read-only access exists,
+    #: which is the safer default: an absent variable must not mint a role.
+    api_viewer_token: SecretStr | None = None
 
     # Control plane. Localhost by default, per design section 9.
     api_host: str = DEFAULT_API_HOST
@@ -138,7 +151,13 @@ class Settings(BaseSettings):
     # Validators reject a value without quoting it, so the reason can be
     # shown to an operator while the value itself stays out of the message.
 
-    @field_validator("database_url", "api_auth_token", "claude_api_key", mode="after")
+    @field_validator(
+        "database_url",
+        "api_auth_token",
+        "api_viewer_token",
+        "claude_api_key",
+        mode="after",
+    )
     @classmethod
     def _reject_placeholder(cls, value: SecretStr | None) -> SecretStr | None:
         """Refuse a value copied straight out of .env.example.
@@ -165,9 +184,11 @@ class Settings(BaseSettings):
             raise ValueError(str(error)) from None
         return value
 
-    @field_validator("api_auth_token", mode="after")
+    @field_validator("api_auth_token", "api_viewer_token", mode="after")
     @classmethod
-    def _require_substantial_token(cls, value: SecretStr) -> SecretStr:
+    def _require_substantial_token(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is None:
+            return None
         token = value.get_secret_value()
         if len(token) < MINIMUM_API_TOKEN_LENGTH:
             raise ValueError(f"must be at least {MINIMUM_API_TOKEN_LENGTH} characters")
@@ -176,6 +197,26 @@ class Settings(BaseSettings):
         if any(character.isspace() for character in token):
             raise ValueError("must not contain whitespace")
         return value
+
+    @model_validator(mode="after")
+    def _require_distinct_tokens(self) -> Settings:
+        """Refuse a viewer token equal to the operator token.
+
+        Identical tokens would make the viewer role indistinguishable from
+        the operator role -- whichever matched first would decide authority,
+        so the weaker role would silently grant the stronger one.
+        """
+        if self.api_viewer_token is None:
+            return self
+        if hmac.compare_digest(
+            self.api_viewer_token.get_secret_value(),
+            self.api_auth_token.get_secret_value(),
+        ):
+            raise ValueError(
+                "CHAOS_API_VIEWER_TOKEN must differ from CHAOS_API_AUTH_TOKEN;"
+                " an identical token would grant operator authority"
+            )
+        return self
 
     @field_validator("claude_api_key", mode="after")
     @classmethod
