@@ -1,0 +1,1984 @@
+{
+  "links": [
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:0",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:0",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:0",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:0",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:10",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:10",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:10",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:60",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:10",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:9",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:11",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:10",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:11",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:9",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:12",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:12",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:12",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:16",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:16",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:18",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:16",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:19",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:16",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:20",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:18",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:18",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:30",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:18",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:18",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:7",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:19",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:19",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:20",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:19",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:30",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:19",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:20",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:20",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:18",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:21",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:22",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:21",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:23",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:21",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:24",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:22",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:23",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:20",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:23",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:22",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:23",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:26",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:23",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:30",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:24",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:20",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:24",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:26",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:25",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:26",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:25",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:27",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:25",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:28",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:26",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:26",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:20",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:26",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:22",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:26",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:27",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:26",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:28",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:26",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:29",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:30",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:29",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:31",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:29",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:32",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:29",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:58",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:29",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:60",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:30",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:31",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:26",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:31",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:30",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:32",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:31",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:32",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:60",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:33",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:34",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:33",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:35",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:33",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:36",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:33",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:64",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:34",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:32",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:34",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:34",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:58",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:35",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:35",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:34",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:35",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:36",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:11",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:36",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:34",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:36",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:36",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:64",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:37",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:38",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:37",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:39",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:37",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:40",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:37",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:41",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:38",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:38",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:39",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:11",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:39",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:39",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:28",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:39",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:38",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:4",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:4",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:4",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:4",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:7",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:40",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:35",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:40",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:36",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:40",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:38",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:41",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:38",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:41",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:39",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:41",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:40",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:42",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:43",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:43",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:20",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:43",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:34",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:44",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:45",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:44",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:46",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:45",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:35",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:45",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:36",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:45",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:40",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:45",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:43",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:46",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:45",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:47",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:48",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:47",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:49",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:47",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:50",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:47",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:51",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:47",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:52",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:47",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:59",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:47",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:63",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:47",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:65",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:47",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:66",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:48",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:48",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:28",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:48",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:31",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:49",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:11",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:49",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:31",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:49",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:36",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:49",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:48",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:50",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:39",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:50",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:48",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:50",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:65",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:51",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:24",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:51",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:31",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:51",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:36",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:51",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:48",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:51",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:65",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:51",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:66",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:52",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:46",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:52",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:48",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:53",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:54",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:53",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:55",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:53",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:61",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:53",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:62",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:54",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:36",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:54",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:43",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:54",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:45",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:54",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:51",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:55",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:45",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:55",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:54",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:58",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:30",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:58",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:58",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:60",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:59",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:24",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:59",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:28",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:59",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:48",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:59",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:65",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:60",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:30",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:60",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:61",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:61",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:20",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:61",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:7",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:62",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:54",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:62",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:61",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:62",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:63",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:63",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:50",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:63",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:51",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:63",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:52",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:63",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:59",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:64",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:34",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:64",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:65",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:48",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:65",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:66",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:24",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:66",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:31",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:66",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:48",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:66",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:65",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:7",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:8",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:10",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:8",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:11",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:8",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:9",
+      "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:9",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:9",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "type": "DEPENDS_ON"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:0",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "Foundation"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "`make test` runs backend pytest with `--cov-fail-under=80` and frontend vitest with an 80 percent component and hook threshold, and is green in CI; migrations and generated files are excluded from coverage.",
+        "description": "Monorepo layout with a FastAPI backend package, a React + TypeScript Vite frontend, a top-level `make test` that runs both suites and their coverage gates, and a CI workflow that runs it.",
+        "id": 1,
+        "status": "None",
+        "title": "Repo skeleton and test command",
+        "updated_at": "2026-12-31T07:45:59.94Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:10",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Discovery over real demo traffic reports the gateway-to-orders and orders-to-Postgres edges with call counts.",
+        "description": "Infer dependency edges, call rates and latency baselines from Tempo spans over a time window.",
+        "id": 8,
+        "status": "None",
+        "title": "Trace-derived edge discovery",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:11",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The merged graph flags an observed-only edge and a declared-but-never-observed edge distinctly, and the endpoint returns both.",
+        "description": "Reconcile declared and observed topology into one graph with per-edge confidence and staleness, exposed through a topology API endpoint.",
+        "id": 9,
+        "status": "None",
+        "title": "Topology merge and API",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:12",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "Hypotheses and experiment definition"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The schema rejects an assertion with no measurable quantity, and each supported assertion type compiles to a predicate exercised by a unit test.",
+        "description": "Schema for measurable reliability assertions: service availability, error-rate ceiling, latency percentile threshold and recovery-time bound, each compiled to an evaluable predicate over telemetry.",
+        "id": 10,
+        "status": "None",
+        "title": "Hypothesis schema and predicates",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Validation rejects an unknown target, an out-of-range severity and a missing duration, each with a specific reason.",
+        "description": "Schema for an experiment: target selector, fault action, duration, severity, scope and attached hypotheses, with full validation.",
+        "id": 11,
+        "status": "None",
+        "title": "Experiment spec schema",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Registry lookup rejects an action outside the catalog and a parameter outside its declared bounds, and a test asserts every severity level resolves to the documented parameter for each adapter including both CPU and memory contention.",
+        "description": "Declarative catalog of permitted fault actions with per-parameter bounds and types, plus the documented severity-to-parameter mapping for every adapter; the only source of actions the system will ever execute. Severity 1 to 5 maps to: network latency 50/150/300/1000/3000ms; connection interruption 1/5/20/50/100 percent of connections aborted; temporary unavailability 25/50/100 percent pause duty cycle at levels 1 to 3; service termination SIGTERM with restart intact at 3 and SIGKILL with restart suspended at 5, unavailable below 3; CPU contention quota remaining 75/50/25/10/5 percent; memory contention limit remaining 75/50/25/10/5 percent of the original limit.",
+        "id": 12,
+        "status": "None",
+        "title": "Fault action allowlist registry",
+        "updated_at": "2026-12-31T10:37:17.41Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:16",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "Fault injection adapters"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "An integration test terminates and restores a demo container and the service's health endpoint returns to healthy; the adapter refuses a platform container and any target off the allowlist; and a test asserts the backend has no Docker socket mounted.",
+        "description": "Fault adapter interface plus a Docker adapter implementing service termination and temporary unavailability, each with an explicit restore operation. The backend never mounts the Docker socket: all Docker access goes through the socket proxy built in task 44. The adapter accepts only targets on the demo-app allowlist and can never target a platform container.",
+        "id": 13,
+        "status": "None",
+        "title": "Adapter interface and Docker adapter",
+        "updated_at": "2026-12-31T10:37:16.369Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:18",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Measured p95 latency on the targeted edge rises by approximately the configured delay during injection and returns to baseline after restore, demonstrated on both a service-to-dependency edge and a service-to-service edge.",
+        "description": "Adapter for added network latency and connection interruption on any named edge, dependency edges and service-to-service edges alike, parameterised by severity and scope per the registry mapping.",
+        "id": 14,
+        "status": "None",
+        "title": "Network adapter via Toxiproxy",
+        "updated_at": "2026-12-31T07:46:01.294Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:19",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The target container's CPU throttling metric rises during injection and clears after restore, with limits back to their original values.",
+        "description": "Adapter for CPU and memory contention on a target container, through runtime limits or a stress sidecar, with restore of the original limits.",
+        "id": 15,
+        "status": "None",
+        "title": "Resource contention adapter",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Migrations apply and roll back cleanly against a test database, a round-trip test persists and reloads one row of every model, and the safety-event append API records an actor on every entry.",
+        "description": "SQLAlchemy models and Alembic migrations for experiment, run, stage, hypothesis, fault, injection ledger, safety event, telemetry reference, target lease, policy snapshot and AI audit record, on Postgres. Owns the single safety-event model and its append API, with an actor field; tasks 19 and 44 are its only writers.",
+        "id": 2,
+        "status": "None",
+        "title": "Core schema and migrations",
+        "updated_at": "2026-12-31T10:37:16.137Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:20",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "After a simulated crash mid-experiment, restore-all returns the target to its exact pre-injection state, leaves zero active faults and no unresolved ledger entries, and running it twice changes nothing.",
+        "description": "Persist every injection to the ledger before it is applied, recording the inverse operation and the pre-injection state - original resource limits, restart policy and proxy configuration - not only the forward action; mark restored only after confirmation; provide an idempotent restore-all that drains active faults.",
+        "id": 16,
+        "status": "None",
+        "title": "Injection ledger and restore",
+        "updated_at": "2026-12-31T07:46:01.472Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:21",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "Safety policy engine"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:22",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Each policy rule has a test in which a violating spec is blocked with that rule named in the rejection reason; a platform container is refused as a target; and a second experiment against a leased target is refused while the lease is held.",
+        "description": "Configurable safety policy covering permitted environments, permitted target services, maximum fault severity with a default cap of 3, maximum duration and maximum concurrent experiments, validated before any experiment is accepted. Platform containers are never a permitted target. A per-target lease allows only one active experiment per target, held for the run's duration.",
+        "id": 17,
+        "status": "None",
+        "title": "Policy validator",
+        "updated_at": "2026-12-31T07:46:01.645Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:23",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Each default guard has a test in which a seeded breach aborts the run within one evaluation interval with that guard named as the abort reason, the ledger drains to zero active faults, and a breach on the target service itself does not abort.",
+        "description": "Guard conditions evaluated every 5 seconds against Prometheus during a run; a breach aborts the experiment and triggers restore of all injected faults. Guards concern collateral damage to NON-TARGET services plus a duration watchdog. Defaults, configurable per experiment: any non-target service error rate above 25 percent over a 30 second window; any non-target service p95 latency above 10 times its baseline; any non-target service unhealthy for more than 60 seconds; gateway success rate below 50 percent over 30 seconds; and the experiment exceeding its configured duration by more than 30 seconds.",
+        "id": 18,
+        "status": "None",
+        "title": "Automatic abort conditions",
+        "updated_at": "2026-12-31T10:37:16.928Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:24",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "An emergency stop is acknowledged by the API within 1 second, every injected fault is restored within 10 seconds of the request, and the stop is recorded as a safety event.",
+        "description": "Manual emergency-termination endpoint, built independently of the orchestrator so it works when the state machine is wrong, plus persistence of every safety decision as a timestamped safety event on the run.",
+        "id": 19,
+        "status": "None",
+        "title": "Emergency stop and safety log",
+        "updated_at": "2026-12-31T07:46:02.03Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:25",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "Orchestration engine"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:26",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "A dry-run experiment walks every stage in order, the persisted record shows each stage with start and end timestamps, and the run record carries the traffic profile and generator version in force.",
+        "description": "Deterministic execution engine stepping through preparation, baseline measurement, fault activation, monitoring, termination, recovery verification and reporting, persisting each stage boundary. The engine selects the traffic profile for each stage through the generator's control API and records the active profile and generator version in the run record.",
+        "id": 20,
+        "status": "None",
+        "title": "Experiment state machine",
+        "updated_at": "2026-12-31T10:33:31.637Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:27",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The process killed mid-injection restores its faults on restart and the affected run is recorded as interrupted with its last completed stage.",
+        "description": "On startup, detect interrupted or partially completed runs, restore their injected faults and mark them interrupted rather than silently failed.",
+        "id": 21,
+        "status": "None",
+        "title": "Crash recovery and orphan reconciliation",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:28",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Fetching a completed run returns its full record including every stage, fault and safety event; list filtering by status and target is covered by tests.",
+        "description": "Endpoints to list, filter and fetch experiment runs with their stages, injected faults, safety events and results.",
+        "id": 22,
+        "status": "None",
+        "title": "Run history API",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:29",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "Observability integration"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The app refuses to boot when a required variable is missing and a test asserts the named-variable error message.",
+        "description": "Typed application settings loaded from environment with fail-fast validation at startup; no secret is ever hardcoded or logged.",
+        "id": 3,
+        "status": "None",
+        "title": "Settings and secret validation",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:30",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The client returns data for a known window against the running stack, and the window arithmetic including the settle delay is covered by unit tests with boundary cases.",
+        "description": "Prometheus query client and the shared stage-aligned time-window type that anchors every query to the experiment timeline, including the 30 second settle delay applied after each stage boundary before that stage's queries run. Tempo and Loki clients follow in task 47.",
+        "id": 23,
+        "status": "None",
+        "title": "Telemetry query clients: Prometheus",
+        "updated_at": "2026-12-31T07:46:02.195Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:31",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The health endpoint reports per-service status for the demo app, and a connected client receives an ordered event stream covering a whole run from preparation through recovery.",
+        "description": "Platform-side service health model and health endpoint, per-stage sampling of service metrics and health signals, plus a server-sent event stream of stage transitions and fault events. Log sampling is added in task 47 with Loki.",
+        "id": 24,
+        "status": "None",
+        "title": "Stage collectors and live event stream",
+        "updated_at": "2026-12-31T10:33:31.092Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:32",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Re-reading a finished run's snapshot returns the same series it was evaluated against with its excerpts intact, and the report renders from stored evidence with the query backends unavailable.",
+        "description": "Store the materialised series and trace and log excerpts for each stage alongside the query references, so a report stays readable after backend retention lapses. Retention: Prometheus 30 days, Tempo 14 days, Loki 14 days.",
+        "id": 25,
+        "status": "None",
+        "title": "Telemetry snapshot persistence",
+        "updated_at": "2026-12-31T07:46:02.576Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:33",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "Reliability evaluation"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:34",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Synthetic series with known shifts produce the expected deltas and significance verdicts at each threshold boundary, unchanged series are reported as not significant, and a window below 100 requests is reported inconclusive.",
+        "description": "Compare baseline, fault-period and recovery-period behaviour per service and operation: latency percentiles, error rates, throughput and health, with deltas and a significance flag. A window with fewer than 100 requests yields inconclusive, never satisfied. Above that floor the significance thresholds are p95 latency delta 20 percent, error-rate delta 2 percentage points absolute, and throughput delta 15 percent.",
+        "id": 26,
+        "status": "None",
+        "title": "Window comparator",
+        "updated_at": "2026-12-31T07:46:02.746Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:35",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "A breached latency assertion is reported violated and names the measurement that breached it; a run without sufficient data is inconclusive, not satisfied.",
+        "description": "Evaluate each attached hypothesis against measured behaviour and return satisfied, violated or inconclusive, each outcome citing the evidence it rests on.",
+        "id": 27,
+        "status": "None",
+        "title": "Hypothesis evaluation engine",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:36",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Injecting a database fault reports the dependent service as impacted downstream of the database rather than as the origin, with the path shown.",
+        "description": "Identify affected services, degraded operations, failed dependencies and candidate propagation paths using the topology and trace evidence.",
+        "id": 28,
+        "status": "None",
+        "title": "Impact and propagation analysis",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:37",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "AI assistance, bounded"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:38",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Responses carrying commands, free-form code or unknown actions are rejected outright rather than sanitised, the rejection is logged with its reason, the pinned model id is recorded on every call, and a timed-out call returns a failure the caller can proceed past.",
+        "description": "AI client restricted to schema-constrained structured output, with a deterministic validator that rejects any response containing code, shell commands, or actions and parameters outside the allowlist registry before anything is stored or executed. Model version pinned in settings; prompt and response persisted with each run for audit; a request timeout with no retry storm so no caller ever blocks on the API.",
+        "id": 29,
+        "status": "None",
+        "title": "AI client with hard boundary",
+        "updated_at": "2026-12-31T07:46:02.938Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:39",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Each generated proposal either passes schema and safety-policy validation or is discarded with a recorded reason, no proposal can reach execution without approval, and a simulated API failure leaves the builder usable with no proposal rather than erroring.",
+        "description": "Generate structured experiment proposals from topology, stated reliability objectives and run history; every proposal is a candidate spec requiring explicit human approval before execution. If the AI call fails or times out the builder still functions with manual hypothesis entry.",
+        "id": 30,
+        "status": "None",
+        "title": "AI experiment proposal generator",
+        "updated_at": "2026-12-31T07:46:03.133Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:4",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "Target system and telemetry plane"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:40",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Every claim in a produced summary carries an evidence reference that resolves, claims not supported by measurement are labelled uncertain rather than stated as cause, and a simulated API failure produces a completed run whose report is marked analysis unavailable.",
+        "description": "AI summaries of observed anomalies, likely failure mechanisms and suggested further investigation, each claim citing stored evidence with verified observations separated from uncertain interpretation. AI analysis is optional: if the call fails the run still completes and the report renders its analysis section as unavailable.",
+        "id": 31,
+        "status": "None",
+        "title": "Evidence-grounded analysis",
+        "updated_at": "2026-12-31T07:46:03.297Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:41",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The suite covers each injection surface and every attempt is blocked by the deterministic validator, with the suite wired into CI.",
+        "description": "Regression suite for the AI execution boundary: prompt injection through service names, log content, objectives and report text, plus attempts at unpermitted actions and parameters.",
+        "id": 32,
+        "status": "None",
+        "title": "Boundary regression tests",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:42",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "Recovery verification"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:43",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "A normal run reports recovered with a time-to-recover value, and a run with a fault deliberately left in place reports not recovered with the outstanding fault named.",
+        "description": "Verify after fault removal that no injected fault remains and that affected services have returned to their baseline operating bands, polling every 10 seconds with a 300 second timeout and a measured time to recover.",
+        "id": 33,
+        "status": "None",
+        "title": "Recovery verifier",
+        "updated_at": "2026-12-31T07:46:03.561Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:44",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "Reporting and reproducibility"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:45",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The report for a finished run contains every required section, validates against the report schema, and its evidence references resolve.",
+        "description": "Build a reproducible experiment report in JSON and a rendered form covering configuration, hypotheses, execution timeline, observed effects, validation results, safety events and recovery outcome.",
+        "id": 34,
+        "status": "None",
+        "title": "Report builder",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:46",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "A repeat run produces a comparable record, the diff highlights hypotheses or impacts whose outcome changed between the two runs, and two runs differing only in AI wording diff as identical.",
+        "description": "Re-run an experiment from its stored specification and diff two runs of the same spec across their measured outcomes. AI narrative text is excluded from the diff so non-deterministic wording never reads as behavioural change. The run record pins the load profile and generator version, demo-app image digests, the policy snapshot in force and the AI model id.",
+        "id": 35,
+        "status": "None",
+        "title": "Reproduction and comparison",
+        "updated_at": "2026-12-31T07:46:03.75Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:47",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "Dashboard"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:48",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The shell renders live service health fetched from the API and its component tests pass in CI.",
+        "description": "Application shell with layout, routing and a typed API client generated from the backend schema, including error and loading states.",
+        "id": 36,
+        "status": "None",
+        "title": "Frontend shell and API client",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:49",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The view renders the demo topology and marks impacted nodes and edges while an experiment is running.",
+        "description": "Interactive dependency graph of services and dependencies with a health overlay and highlighting of components impacted by the active run.",
+        "id": 37,
+        "status": "None",
+        "title": "Topology view",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "`docker compose up` serves a request that traverses at least three services and one dependency, emitted as a single trace; the platform and demo-app Postgres containers are distinct with distinct credentials; and a test asserts each hop's configured timeout, retry and fallback behaviour.",
+        "description": "Docker Compose demo system: gateway, orders, inventory and payments services plus a demo-app Postgres and Redis, each instrumented with the OpenTelemetry SDK for traces, metrics and logs. The demo-app Postgres is a separate container with separate credentials from the platform's own Postgres. Resilience behaviour is fixed per hop: gateway to orders 2s timeout, 1 retry at 200ms backoff, no fallback, concurrency limit 50; orders to Postgres 5s timeout, no retry, no fallback, 503 on failure; orders to payments asynchronous over Redis Streams; inventory to Redis 500ms timeout falling back to a Postgres read.",
+        "id": 4,
+        "status": "None",
+        "title": "Demo distributed app",
+        "updated_at": "2026-12-31T07:46:00.161Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:50",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "A proposal can be reviewed, edited and submitted, and an invalid spec is blocked with the server's stated reason shown to the user.",
+        "description": "Builder for manually defined hypotheses and fault configuration, plus review of AI-generated proposals with explicit approve, edit or reject.",
+        "id": 38,
+        "status": "None",
+        "title": "Experiment builder UI",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:51",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "During a real run the view marks impacted services and edges from the impact analysis, distinguishing the injected target from downstream impact, and everything the thin view asserted still holds.",
+        "description": "Depth pass on the live run view: adds the affected-components overlay and impact highlighting from the impact analysis to the thin view built in task 53.",
+        "id": 39,
+        "status": "None",
+        "title": "Live run view",
+        "updated_at": "2026-12-31T10:38:32.958Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:52",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The view opens a finished run's report with working evidence links and renders a two-run comparison.",
+        "description": "Rendered report view with resolvable evidence links and a side-by-side comparison of two runs.",
+        "id": 40,
+        "status": "None",
+        "title": "Report and comparison view",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:53",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "Demo and documentation"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:54",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "One command runs the scenario and asserts each of those five outcomes, failing if any is not observed.",
+        "description": "Scripted end-to-end scenario: controlled fault injection against the running demo app, measurable behaviour change, cross-service impact analysis, fault termination and post-experiment recovery verification.",
+        "id": 41,
+        "status": "None",
+        "title": "End-to-end demo scenario",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:55",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Following the README alone from a fresh clone reaches a completed experiment with a generated report.",
+        "description": "README, architecture overview, safety policy guide, operational runbook and a statement of the AI execution boundary.",
+        "id": 42,
+        "status": "None",
+        "title": "Documentation",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "A named profile sustains a measurable request rate through the gateway for the duration of a stage, the profile-control API switches profiles on request, and the resulting evaluation windows contain at least 100 requests.",
+        "description": "Compose-resident load generator with named steady, burst and idle profiles, driven against the demo app, exposing a profile-control API so the orchestrator can select a profile per stage. The generator does not drive stage boundaries itself.",
+        "id": 43,
+        "status": "None",
+        "title": "Traffic driver",
+        "updated_at": "2026-12-31T10:33:31.309Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "An unauthenticated state-changing request is refused including emergency stop, a viewer token cannot inject a fault, rate limits are enforced per endpoint, the proxy rejects create and exec, and each accepted control action appears in the safety-event log with its actor.",
+        "description": "API bound to localhost by default with a token required on every state-changing endpoint including emergency stop; operator and viewer roles; per-endpoint rate limits, tightest on injection and emergency stop; a Docker socket proxy exposing only the operations the fault adapters need, with container create and exec blocked. Writes every control action to the safety-event log from task 2 with its actor.",
+        "id": 44,
+        "status": "None",
+        "title": "Control-plane auth, authz and socket proxy",
+        "updated_at": "2026-12-31T10:37:16.598Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:58",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The comparator, hypothesis evaluation and impact analysis all run against fixtures in CI with no live stack, and a deliberate change to an expected output fails the golden comparison.",
+        "description": "Recorded Prometheus, Tempo and Loki responses for a known fault, replayable through the same query-client interface, with the expected comparator, hypothesis-evaluation and impact-analysis outputs committed as golden files.",
+        "id": 45,
+        "status": "None",
+        "title": "Golden telemetry fixtures and offline harness",
+        "updated_at": "2026-12-31T07:46:03.946Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:59",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The view lists a running experiment with its live stage and elapsed time, shows the refusal reason and lease holder when a second run targets a leased service, and its emergency stop terminates the run.",
+        "description": "List view of in-flight and recently finished runs showing status, target, current stage, elapsed and remaining time, and a per-row emergency stop, over the run history API. There is no experiment queue: a run whose target is already leased is refused at submission, and the console surfaces that refusal with the lease holder named.",
+        "id": 46,
+        "status": "None",
+        "title": "Active experiments console",
+        "updated_at": "2026-12-31T10:37:17.177Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "For one demo request a metric is retrievable through the Prometheus HTTP query API, and a configuration test asserts the 5s scrape, export and batch intervals and the 30 day retention.",
+        "description": "OpenTelemetry Collector and Prometheus in compose, with receiver, scrape and export configuration wired to the demo app. Scrape interval 5s, SDK export interval 5s, Collector batch timeout 5s, Prometheus retention 30 days. Tempo and Loki arrive in task 47.",
+        "id": 5,
+        "status": "None",
+        "title": "Observability stack: Collector and Prometheus",
+        "updated_at": "2026-12-31T10:37:17.873Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:60",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "For one demo request a trace and a log line are each retrievable through their query APIs, both clients return data for a known stage window, per-stage log sampling appears in the run's evidence, and a configuration test asserts the 14 day retention.",
+        "description": "Add Tempo and Loki to the stack and their query clients behind the existing stage-aligned window type, extend per-stage sampling to logs, and complete trace and log collection and correlation. Retention 14 days for both.",
+        "id": 47,
+        "status": "None",
+        "title": "Tempo and Loki depth",
+        "updated_at": "2026-12-31T10:37:18.156Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:61",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Reset returns the environment to a clean state with zero active faults and the demo app healthy, and running it twice changes nothing.",
+        "description": "A reset command that drains toxics, restores resource limits, restarts containers, reseeds demo data and clears the ledger to zero active faults. Available early so every manual test and rehearsal starts from a known state.",
+        "id": 48,
+        "status": "None",
+        "title": "Demo reset command",
+        "updated_at": "2026-12-31T10:33:32.275Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:62",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The script runs the scenario N times from a reset state and prints a pass rate, failing if any required outcome is not observed on any run.",
+        "description": "Script that resets the environment, then runs the demo scenario N times, asserting all five required demo outcomes on each run, and prints the pass rate. Nothing further.",
+        "id": 49,
+        "status": "None",
+        "title": "Demo rehearsal script",
+        "updated_at": "2026-12-31T10:33:32.825Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:63",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Each critical flow runs headless in CI against the live stack and fails on a broken flow; the suite is wired into the repository's test command.",
+        "description": "Playwright suite covering the critical user flows: build an experiment from a hypothesis, submit it, follow the live run, trigger emergency stop, and open the resulting report with its evidence links.",
+        "id": 50,
+        "status": "None",
+        "title": "Browser end-to-end suite",
+        "updated_at": "2026-12-31T10:37:18.351Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:64",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Injecting a fault on the payments consumer raises measured consumer lag and queue depth above the significance threshold while request error rates stay flat, and the comparator reports the async degradation explicitly.",
+        "description": "Extend telemetry collection and the comparator to the asynchronous path: Redis Streams queue depth, consumer lag and processing rate, so the async cascade case produces a measurable verdict rather than silence. Adds a fault target for the stream path.",
+        "id": 51,
+        "status": "None",
+        "title": "Async and queue-depth evidence",
+        "updated_at": "2026-12-31T10:37:18.351Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:65",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "A viewer session renders the dashboard with injection and emergency-stop controls absent or disabled, an operator session can mutate, and an expired token surfaces a re-authentication path rather than a silent failure.",
+        "description": "Token acquisition, storage and attachment on every state-changing request, plus the operator and viewer role split in the UI: viewers see every view but no mutating control.",
+        "id": 52,
+        "status": "None",
+        "title": "Frontend authentication and roles",
+        "updated_at": "2026-12-31T10:37:18.351Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:66",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The view follows a real run from preparation to recovery using the event stream, the charts show the injected fault moving latency or error rate, and the stop control terminates the run.",
+        "description": "Thin live view of an experiment: fault timeline with stage markers, latency and error-rate charts, and an emergency stop control. No affected-components overlay and no impact highlighting, which arrive with task 39. This is the spine deliverable that makes the system demoable before the evaluation engines exist.",
+        "id": 53,
+        "status": "None",
+        "title": "Minimal run view",
+        "updated_at": "2026-12-31T10:38:32.646Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:7",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "The proxy list matches every declared edge including gateway to orders and orders to inventory, the demo app's behaviour is unchanged when no toxic is active, and a test asserts trace edge attribution is identical with and without proxies in path.",
+        "description": "Route every service-to-dependency hop and every service-to-service hop in the demo app through a named Toxiproxy proxy, one proxy per edge, with no toxics configured at rest. Proxies must not alter span peer attribution, since trace-derived edge discovery reads it.",
+        "id": 6,
+        "status": "None",
+        "title": "Toxiproxy data path",
+        "updated_at": "2026-12-31T10:33:31.822Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:8",
+      "labels": [
+        "Feature"
+      ],
+      "props": {
+        "name": "Topology and dependency analysis"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:9",
+      "labels": [
+        "Task"
+      ],
+      "props": {
+        "acceptance": "Ingesting the demo app's manifests produces the expected set of service, database and cache nodes with their declared edges.",
+        "description": "Build a service dependency graph from application metadata: compose or Kubernetes manifests plus per-service dependency declarations.",
+        "id": 7,
+        "status": "None",
+        "title": "Static topology ingestion",
+        "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    }
+  ]
+}
