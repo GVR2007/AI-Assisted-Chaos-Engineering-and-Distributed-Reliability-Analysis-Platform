@@ -96,6 +96,10 @@ class Settings(BaseSettings):
         extra="ignore",
         frozen=True,
         validate_default=True,
+        # Pydantic renders the rejected input in its own error text. For these
+        # fields that input is a credential, so a script building Settings()
+        # directly - bypassing load_settings - would print it.
+        hide_input_in_errors=True,
     )
 
     # Required: no safe default exists.

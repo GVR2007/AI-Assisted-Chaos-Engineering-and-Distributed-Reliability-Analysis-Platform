@@ -13,6 +13,7 @@ import traceback
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from chaos_platform.settings import (
     DEFAULT_CLAUDE_MODEL_ID,
@@ -613,3 +614,41 @@ def test_a_dsn_without_a_host_and_database_is_refused(
     with pytest.raises(SettingsError) as raised:
         load_settings()
     assert "CHAOS_DATABASE_URL" in str(raised.value)
+
+
+# --- F8: pydantic's own error rendering must not quote the input ---
+
+
+def test_constructing_settings_directly_does_not_render_secrets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange: load_settings suppresses the chained error, but a script or a
+    # later test that builds Settings() itself bypasses that protection.
+    monkeypatch.delenv("CHAOS_DATABASE_URL", raising=False)
+
+    # Act
+    with pytest.raises(ValidationError) as raised:
+        Settings(
+            _env_file=None,  # type: ignore[call-arg]
+            api_auth_token="fake-token-0123456789",
+            claude_api_key="sk-must-not-be-rendered",
+        )
+
+    # Assert
+    assert "sk-must-not-be-rendered" not in str(raised.value)
+
+
+def test_the_suppressed_cause_does_not_expose_the_rejected_secret(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    monkeypatch.setenv("CHAOS_DATABASE_URL", "mysql://u:context-leaked-pw@h/db")
+
+    # Act
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    # Assert: `from None` hides the cause from the traceback, but it stays
+    # reachable on __context__, so the rendering itself must be clean.
+    assert "context-leaked-pw" not in str(raised.value)
+    assert "context-leaked-pw" not in str(raised.value.__context__)
