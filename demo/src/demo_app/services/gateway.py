@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from ..clients.http import ResilientHttpClient
+from ..config import SKU_MAX_LENGTH, SKU_PATTERN
 from ..errors import DependencyError, UpstreamRejected
 from ..policies import GATEWAY_TO_ORDERS
 from ..telemetry import current_trace_id
@@ -25,7 +26,7 @@ SERVICE_NAME = "gateway"
 class CheckoutRequest(BaseModel):
     """What a client asks the gateway for."""
 
-    sku: str = Field(min_length=1, max_length=64)
+    sku: str = Field(min_length=1, max_length=SKU_MAX_LENGTH, pattern=SKU_PATTERN)
     quantity: int = Field(gt=0, le=1000)
     amount_cents: int = Field(ge=0, le=10_000_000)
 

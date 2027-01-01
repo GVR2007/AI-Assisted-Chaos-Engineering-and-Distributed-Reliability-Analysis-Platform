@@ -16,6 +16,13 @@ SERVICE_NAMES: tuple[str, ...] = ("gateway", "orders", "inventory", "payments")
 PAYMENTS_STREAM = "demo.payments.requests"
 PAYMENTS_GROUP = "payments-workers"
 
+# A sku reaches inventory as a path segment (``/stock/{sku}``). Anything that
+# can reshape a URL -- ``#``, ``?``, ``/``, ``%``, a dot segment, whitespace --
+# would make the stock that is checked differ from the sku that is persisted,
+# so the alphabet is restricted at both edges rather than escaped downstream.
+SKU_PATTERN = r"^[A-Za-z0-9_-]+$"
+SKU_MAX_LENGTH = 64
+
 
 class ConfigError(RuntimeError):
     """A required environment variable is missing or unusable."""

@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from ..clients.http import ResilientHttpClient
 from ..clients.postgres import OrderRepository
 from ..clients.redis_stream import PaymentRequest, PaymentsPublisher
+from ..config import SKU_MAX_LENGTH, SKU_PATTERN
 from ..errors import DependencyError, UpstreamRejected
 from ..policies import ORDERS_TO_INVENTORY, ORDERS_TO_POSTGRES
 from ..telemetry import current_trace_id
@@ -32,7 +33,7 @@ logger = logging.getLogger(__name__)
 
 
 class OrderRequest(BaseModel):
-    sku: str = Field(min_length=1, max_length=64)
+    sku: str = Field(min_length=1, max_length=SKU_MAX_LENGTH, pattern=SKU_PATTERN)
     quantity: int = Field(gt=0, le=1000)
     amount_cents: int = Field(ge=0, le=10_000_000)
 
