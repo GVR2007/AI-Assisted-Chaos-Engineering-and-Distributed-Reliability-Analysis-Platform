@@ -11,6 +11,10 @@ dist/
 *.env
 !.env.example
 !backend/.env.example
+# Editor and direnv variants that also hold real values.
+.envrc
+.env~
+env.local
 *.log
 graph-backup.json
 .sdd-scratch/

@@ -409,6 +409,9 @@ def test_env_example_carries_placeholders_rather_than_credentials() -> None:
         "backend/.env.demo",
         "backend/.env.bak",
         "backend/prod.env",
+        ".envrc",
+        "backend/.env~",
+        "backend/env.local",
     ],
 )
 def test_every_env_file_variant_is_git_ignored(candidate: str) -> None:
