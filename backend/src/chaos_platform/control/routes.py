@@ -22,11 +22,17 @@ from typing import Annotated, Any, Final
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session
 
 from ..db.enums import FaultKind
 from ..db.models import Run
+from ..faults import (
+    MAXIMUM_SEVERITY,
+    MINIMUM_SEVERITY,
+    FaultNotPermittedError,
+    severity_parameters,
+)
 from .audit import record_control_action
 from .auth import Principal, authenticate, require_operator
 from .rate_limit import (
@@ -43,14 +49,24 @@ LOGGER: Final = logging.getLogger(__name__)
 CONTROL_PREFIX: Final = "/control"
 RETRY_AFTER_HEADER: Final = "Retry-After"
 
-MINIMUM_SEVERITY: Final = 1
-MAXIMUM_SEVERITY: Final = 5
 MAXIMUM_TARGET_LENGTH: Final = 200
 MAXIMUM_REASON_LENGTH: Final = 500
 
 
 class InjectRequest(BaseModel):
-    """A request to inject one fault."""
+    """A request to inject one fault, checked against the allowlist.
+
+    The severity bounds come from :mod:`chaos_platform.faults`, and the
+    per-adapter rules come from the catalog itself. A copy of the 1-5 scale
+    here accepted five combinations the allowlist refuses -- service
+    termination at 1, 2 and 4, temporary unavailability at 4 and 5 -- so the
+    control plane answered 202 and wrote an audit entry saying it had
+    accepted a fault that could never be injected (issue #18).
+
+    The catalog is "the only source of actions the system will ever
+    execute", so it is the thing asked, rather than a second opinion kept in
+    step by hand.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
@@ -58,6 +74,19 @@ class InjectRequest(BaseModel):
     target: str = Field(min_length=1, max_length=MAXIMUM_TARGET_LENGTH)
     severity: int = Field(ge=MINIMUM_SEVERITY, le=MAXIMUM_SEVERITY)
     run_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def _require_an_action_the_allowlist_permits(self) -> InjectRequest:
+        """Refuse a pair the catalog does not define, with its own reason.
+
+        The registry's message names the levels the adapter does support, so
+        an operator is told what to ask for instead.
+        """
+        try:
+            severity_parameters(self.kind, self.severity)
+        except FaultNotPermittedError as refusal:
+            raise ValueError(str(refusal)) from None
+        return self
 
 
 class EmergencyStopRequest(BaseModel):
