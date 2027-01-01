@@ -1002,3 +1002,28 @@ def test_a_backend_url_with_a_query_or_fragment_is_refused(
         load_settings()
     assert "CHAOS_PROMETHEUS_BASE_URL" in str(raised.value)
     assert "query-string-token" not in str(raised.value)
+
+
+# --- C2: a URL shape that slips past the userinfo check ---
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        # Parses as host 'admin', port 12, path '/SEKRET@prom', so .username
+        # and .password are both empty and the userinfo guard never fires.
+        "http://admin:12/url-shape-secret@prom",
+        "http://user@host:9090/tail@more",
+    ],
+)
+def test_a_backend_url_with_an_at_sign_past_the_host_is_refused(
+    monkeypatch: pytest.MonkeyPatch, url: str
+) -> None:
+    # Arrange
+    monkeypatch.setenv("CHAOS_PROMETHEUS_BASE_URL", url)
+
+    # Act / Assert
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+    assert "CHAOS_PROMETHEUS_BASE_URL" in str(raised.value)
+    assert "url-shape-secret" not in str(raised.value)

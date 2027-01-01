@@ -1,9 +1,10 @@
 """FastAPI application factory.
 
-The skeleton deliberately exposes only a service-identity root endpoint.
-The operational health endpoint is owned by task 24, the database, schema and
-migrations by task 2, and authentication by task 44. What this module does own
-is the startup contract: no application is built from an invalid environment.
+The only route this module declares is a service-identity root endpoint.
+FastAPI also serves its own /docs, /redoc and /openapi.json. The operational
+health endpoint is owned by task 24, the database, schema and migrations by
+task 2, and authentication by task 44. What this module does own is the
+startup contract: no application is built from an invalid environment.
 """
 
 from fastapi import FastAPI

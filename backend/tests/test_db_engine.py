@@ -55,9 +55,12 @@ def test_the_process_environment_is_used_when_no_mapping_is_given(
 @pytest.mark.parametrize(
     ("url", "message"),
     [
-        ("sqlite:///chaos.db", "postgresql is required"),
-        ("postgresql+psycopg://someone@localhost:5432/", "names no database"),
-        ("not a url at all", "malformed database URL"),
+        # The reasons come from the shared validator, which both the API and
+        # the migration tooling now use, so the wording is one rule's wording.
+        ("sqlite:///chaos.db", "must be a PostgreSQL DSN"),
+        ("postgresql+psycopg://someone@localhost:5432/", "must name a database"),
+        ("not a url at all", "must be a PostgreSQL DSN"),
+        ("postgresql+psycopg://someone@:5432/db", "must name a host"),
     ],
 )
 def test_an_unusable_url_is_rejected_with_a_reason(url: str, message: str) -> None:

@@ -20,12 +20,13 @@ from __future__ import annotations
 
 import logging
 import os
-from urllib.parse import urlsplit
 from enum import StrEnum
 from typing import Any, Final
 
 from pydantic import AnyHttpUrl, AnyUrl, Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from .dsn import PLACEHOLDER_MARKER, InvalidDatabaseUrl, validate_database_url
 
 #: The package logger. Configuring this one parent applies the level to
 #: every module below it.
@@ -40,6 +41,9 @@ ENV_PREFIX: Final = "CHAOS_"
 ENV_FILE_VARIABLE: Final = "CHAOS_ENV_FILE"
 DEFAULT_ENV_FILE: Final = ".env"
 
+#: An "@" anywhere in a base URL means a credential, however it parses.
+CREDENTIAL_MARKER: Final = "@"
+
 REDACTED: Final = "<redacted>"
 UNSET: Final = "<unset>"
 
@@ -48,14 +52,6 @@ UNSET: Final = "<unset>"
 DEFAULT_CLAUDE_MODEL_ID: Final = "claude-sonnet-5-6"
 FLOATING_MODEL_SUFFIX: Final = "-latest"
 
-DATABASE_URL_SCHEMES: Final = (
-    "postgresql://",
-    "postgresql+psycopg://",
-    "postgresql+asyncpg://",
-)
-#: Every secret line in .env.example carries this marker. A value that
-#: still contains it was copied, not configured.
-PLACEHOLDER_MARKER: Final = "replace-me"
 MINIMUM_API_TOKEN_LENGTH: Final = 16
 MINIMUM_PORT: Final = 1
 MAXIMUM_PORT: Final = 65535
@@ -161,23 +157,12 @@ class Settings(BaseSettings):
     @field_validator("database_url", mode="after")
     @classmethod
     def _require_postgres_dsn(cls, value: SecretStr) -> SecretStr:
-        dsn = value.get_secret_value()
-        if not dsn.startswith(DATABASE_URL_SCHEMES):
-            schemes = ", ".join(DATABASE_URL_SCHEMES)
-            raise ValueError(f"must be a PostgreSQL DSN, one of {schemes}")
-        # A scheme alone satisfied the prefix check, so a DSN with no host or
-        # database booted and failed later at the first query instead.
+        """Delegate to the one shared rule, so the migration tooling and the
+        API can never disagree about which DSNs are usable."""
         try:
-            parts = urlsplit(dsn)
-        except ValueError:
-            # urlsplit quotes the whole netloc - credentials included - when it
-            # rejects one, for instance on NFKC-normalising characters. Replace
-            # the message rather than let it carry the password.
-            raise ValueError("is not a well-formed URL") from None
-        if not parts.hostname:
-            raise ValueError("must name a host")
-        if not parts.path.strip("/"):
-            raise ValueError("must name a database")
+            validate_database_url(value.get_secret_value())
+        except InvalidDatabaseUrl as error:
+            raise ValueError(str(error)) from None
         return value
 
     @field_validator("api_auth_token", mode="after")
@@ -233,6 +218,15 @@ class Settings(BaseSettings):
         # hide an access token, which would be logged the same way.
         if value.query or value.fragment:
             raise ValueError("must be a base URL, without a query or fragment")
+        # The checks above read parsed fields, and a credential can hide from
+        # them: "http://admin:12/secret@prom" parses as host 'admin', port 12,
+        # path '/secret@prom', so username and password are both empty. Reject
+        # the marker itself rather than trusting the parse to surface it.
+        if CREDENTIAL_MARKER in str(value):
+            raise ValueError(
+                f"must not contain {CREDENTIAL_MARKER!r}; a credential in the "
+                "URL would be logged in clear text"
+            )
         return value
 
     @field_validator("api_host", mode="after")

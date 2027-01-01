@@ -131,3 +131,12 @@ def test_importing_the_app_without_configuration_exits_non_zero(
     assert result.returncode != 0
     assert "CHAOS_DATABASE_URL" in result.stderr
     assert "a-real-generated-token-0123" not in result.stderr
+
+
+def test_the_documented_interactive_docs_are_served() -> None:
+    # The module docstring names these alongside the root route, so they are
+    # part of what it claims to expose rather than an accident.
+    client = TestClient(create_app())
+
+    for path in ("/docs", "/openapi.json"):
+        assert client.get(path).status_code == 200
