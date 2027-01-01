@@ -41,6 +41,9 @@ ENV_PREFIX: Final = "CHAOS_"
 ENV_FILE_VARIABLE: Final = "CHAOS_ENV_FILE"
 DEFAULT_ENV_FILE: Final = ".env"
 
+#: An "@" anywhere in a base URL means a credential, however it parses.
+CREDENTIAL_MARKER: Final = "@"
+
 REDACTED: Final = "<redacted>"
 UNSET: Final = "<unset>"
 
@@ -215,6 +218,15 @@ class Settings(BaseSettings):
         # hide an access token, which would be logged the same way.
         if value.query or value.fragment:
             raise ValueError("must be a base URL, without a query or fragment")
+        # The checks above read parsed fields, and a credential can hide from
+        # them: "http://admin:12/secret@prom" parses as host 'admin', port 12,
+        # path '/secret@prom', so username and password are both empty. Reject
+        # the marker itself rather than trusting the parse to surface it.
+        if CREDENTIAL_MARKER in str(value):
+            raise ValueError(
+                f"must not contain {CREDENTIAL_MARKER!r}; a credential in the "
+                "URL would be logged in clear text"
+            )
         return value
 
     @field_validator("api_host", mode="after")
