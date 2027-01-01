@@ -548,3 +548,42 @@ def test_the_settings_record_is_emitted_by_a_real_process(
     combined = result.stdout + result.stderr
     assert "settings loaded" in combined
     assert "u:p@localhost" not in combined
+
+
+# --- F5: required values that are present but unusable ---
+
+
+@pytest.mark.parametrize(
+    "token",
+    ["                ", "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t", "token with spaces 0123"],
+)
+def test_a_token_made_of_whitespace_is_refused(
+    monkeypatch: pytest.MonkeyPatch, token: str
+) -> None:
+    # Arrange: long enough to pass the length check, useless as a credential.
+    monkeypatch.setenv("CHAOS_API_AUTH_TOKEN", token)
+
+    # Act / Assert
+    with pytest.raises(SettingsError, match="CHAOS_API_AUTH_TOKEN"):
+        load_settings()
+
+
+@pytest.mark.parametrize(
+    "dsn",
+    [
+        "postgresql://",
+        "postgresql://localhost:5432",
+        "postgresql://localhost:5432/",
+        "postgresql:///chaos",
+    ],
+)
+def test_a_dsn_without_a_host_and_database_is_refused(
+    monkeypatch: pytest.MonkeyPatch, dsn: str
+) -> None:
+    # Arrange
+    monkeypatch.setenv("CHAOS_DATABASE_URL", dsn)
+
+    # Act / Assert: failing here beats failing at the first query.
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+    assert "CHAOS_DATABASE_URL" in str(raised.value)

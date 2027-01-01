@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import logging
 import os
+from urllib.parse import urlsplit
 from enum import StrEnum
 from typing import Any, Final
 
@@ -145,16 +146,29 @@ class Settings(BaseSettings):
     @field_validator("database_url", mode="after")
     @classmethod
     def _require_postgres_dsn(cls, value: SecretStr) -> SecretStr:
-        if not value.get_secret_value().startswith(DATABASE_URL_SCHEMES):
+        dsn = value.get_secret_value()
+        if not dsn.startswith(DATABASE_URL_SCHEMES):
             schemes = ", ".join(DATABASE_URL_SCHEMES)
             raise ValueError(f"must be a PostgreSQL DSN, one of {schemes}")
+        # A scheme alone satisfied the prefix check, so a DSN with no host or
+        # database booted and failed later at the first query instead.
+        parts = urlsplit(dsn)
+        if not parts.hostname:
+            raise ValueError("must name a host")
+        if not parts.path.strip("/"):
+            raise ValueError("must name a database")
         return value
 
     @field_validator("api_auth_token", mode="after")
     @classmethod
     def _require_substantial_token(cls, value: SecretStr) -> SecretStr:
-        if len(value.get_secret_value()) < MINIMUM_API_TOKEN_LENGTH:
+        token = value.get_secret_value()
+        if len(token) < MINIMUM_API_TOKEN_LENGTH:
             raise ValueError(f"must be at least {MINIMUM_API_TOKEN_LENGTH} characters")
+        # Whitespace padded a token to the minimum length while leaving it
+        # trivially guessable, and a blank token is no credential at all.
+        if any(character.isspace() for character in token):
+            raise ValueError("must not contain whitespace")
         return value
 
     @field_validator("claude_api_key", mode="after")
