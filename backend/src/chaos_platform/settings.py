@@ -229,6 +229,10 @@ class Settings(BaseSettings):
                 "must not embed credentials in the URL, because they would be "
                 "logged in clear text"
             )
+        # A query string is meaningless on a base URL and is a common place to
+        # hide an access token, which would be logged the same way.
+        if value.query or value.fragment:
+            raise ValueError("must be a base URL, without a query or fragment")
         return value
 
     @field_validator("api_host", mode="after")

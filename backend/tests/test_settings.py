@@ -964,3 +964,21 @@ def test_a_dsn_that_cannot_be_parsed_does_not_quote_the_password(
     assert "CHAOS_DATABASE_URL" in str(raised.value)
     assert "nfkc-leak-password" not in str(raised.value)
     assert "nfkc-leak-password" not in rendered
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["http://backend:9090/?token=query-string-token", "http://backend:9090/#frag"],
+)
+def test_a_backend_url_with_a_query_or_fragment_is_refused(
+    monkeypatch: pytest.MonkeyPatch, url: str
+) -> None:
+    # Arrange: a query string is a common hiding place for an access token,
+    # and it would be logged exactly like embedded userinfo.
+    monkeypatch.setenv("CHAOS_PROMETHEUS_BASE_URL", url)
+
+    # Act / Assert
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+    assert "CHAOS_PROMETHEUS_BASE_URL" in str(raised.value)
+    assert "query-string-token" not in str(raised.value)
