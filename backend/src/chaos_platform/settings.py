@@ -38,7 +38,7 @@ UNSET: Final = "<unset>"
 
 #: Pinned per design section 11: the model version is configuration, not a
 #: moving target, so the report of a run can name the model that produced it.
-DEFAULT_CLAUDE_MODEL_ID: Final = "claude-sonnet-4-5-20250929"
+DEFAULT_CLAUDE_MODEL_ID: Final = "claude-sonnet-5-6"
 FLOATING_MODEL_SUFFIX: Final = "-latest"
 
 DATABASE_URL_SCHEMES: Final = (
