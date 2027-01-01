@@ -1,0 +1,36 @@
+# Prometheus for the demo application.
+#
+# Section 8 fixes the scrape interval at 5s, matching the SDK export interval
+# and the Collector batch timeout. Retention is 30 days, set on the command
+# line in the compose file because Prometheus takes it as a flag rather than
+# a configuration key -- the configuration test reads it from there.
+
+global:
+  # Section 8: Prometheus scrape interval 5s.
+  scrape_interval: 5s
+  # Equal to the interval: a timeout longer than the interval would let one
+  # slow scrape overlap the next and report gaps that are not real.
+  scrape_timeout: 5s
+  external_labels:
+    stack: chaos-demo
+
+scrape_configs:
+  # The demo application's metrics, as the Collector republishes them.
+  - job_name: chaos-demo-collector
+    static_configs:
+      - targets: ["otel-collector:8889"]
+        labels:
+          stack: chaos-demo
+
+  # The Collector's own health, so a pipeline that has stopped forwarding is
+  # distinguishable from an application that has stopped emitting.
+  - job_name: chaos-demo-collector-internal
+    static_configs:
+      - targets: ["otel-collector:8888"]
+        labels:
+          stack: chaos-demo
+
+  # Prometheus itself, so "is the scraper alive" has an answer from inside.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

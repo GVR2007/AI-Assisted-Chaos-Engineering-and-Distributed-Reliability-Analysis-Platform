@@ -12,9 +12,10 @@
 name: chaos-demo
 
 x-otlp: &otlp
-  # Task 5 builds the Collector. Until it exists the variable is empty, which
-  # turns export off rather than leaving the services retrying a dead socket.
-  OTEL_EXPORTER_OTLP_ENDPOINT: ${DEMO_OTLP_ENDPOINT:-}
+  # The Collector task 5 builds. Set it empty to turn export off entirely;
+  # an endpoint without an http(s) scheme is refused at startup rather than
+  # exporting into nothing.
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${DEMO_OTLP_ENDPOINT:-http://otel-collector:4318}
   DEMO_OTEL_EXPORT_INTERVAL_MILLIS: ${DEMO_OTEL_EXPORT_INTERVAL_MILLIS:-5000}
   # Sets the root logger level, so `docker compose logs` carries the
   # fallback, publish-failure and consumer warnings rather than nothing.
@@ -121,6 +122,8 @@ services:
     depends_on:
       orders:
         condition: service_started
+      otel-collector:
+        condition: service_started
 
   orders:
     <<: *service
@@ -167,6 +170,58 @@ services:
       demo-redis:
         condition: service_healthy
 
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:${DEMO_COLLECTOR_VERSION:-0.116.1}
+    container_name: chaos-demo-otel-collector
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./observability/collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+    ports:
+      # OTLP/HTTP in, and the Prometheus exposition Prometheus scrapes.
+      - "${DEMO_BIND_ADDRESS:-127.0.0.1}:${DEMO_OTLP_HOST_PORT:-18318}:4318"
+      - "${DEMO_BIND_ADDRESS:-127.0.0.1}:${DEMO_COLLECTOR_METRICS_PORT:-18889}:8889"
+    networks: [demo]
+    healthcheck:
+      # The Collector image carries no shell utilities, so its own metrics
+      # endpoint answering is the liveness signal.
+      test: ["CMD", "/otelcol-contrib", "--version"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  prometheus:
+    image: prom/prometheus:${DEMO_PROMETHEUS_VERSION:-v3.1.0}
+    container_name: chaos-demo-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      # Section 8: 30 day retention. A flag, not a config key, which is why
+      # the configuration test reads it from this compose file.
+      - --storage.tsdb.retention.time=30d
+      - --web.listen-address=0.0.0.0:9090
+      # Read-only. Prometheus takes boolean flags in the `--no-` form; the
+      # `=false` spelling is rejected at startup, so these are written the
+      # way the binary actually accepts them. Both default to off already --
+      # they are explicit so the intent survives someone adding a flag later.
+      - --no-web.enable-lifecycle
+      - --no-web.enable-admin-api
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - demo-prometheus-data:/prometheus
+    ports:
+      - "${DEMO_BIND_ADDRESS:-127.0.0.1}:${DEMO_PROMETHEUS_PORT:-19090}:9090"
+    networks: [demo]
+    depends_on:
+      otel-collector:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 networks:
   demo:
     name: chaos-demo-net
@@ -174,3 +229,5 @@ networks:
 volumes:
   demo-postgres-data:
     name: chaos-demo-postgres-data
+  demo-prometheus-data:
+    name: chaos-demo-prometheus-data

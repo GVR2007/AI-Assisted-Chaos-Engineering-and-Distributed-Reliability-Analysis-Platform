@@ -1,0 +1,77 @@
+# OpenTelemetry Collector for the demo application.
+#
+# Design section 8 fixes the timing of this pipeline: the SDK exports every
+# 5s, Prometheus scrapes every 5s, and this Collector batches for 5s. Those
+# three are deliberately equal, so the worst case from a span being recorded
+# to it being queryable is bounded and known -- a stage's 30s settle delay is
+# chosen against that bound, not against a guess.
+#
+# Tempo and Loki arrive in task 47. Until then traces and logs are received
+# and dropped here rather than being sent nowhere by the services: a service
+# configured with no endpoint cannot be told apart from a Collector that is
+# down, which is the failure issue #8 was about.
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        # The services speak OTLP over HTTP. Bound inside the compose network
+        # only; the published port is loopback-only in the compose file.
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # Section 8: Collector batch timeout 5s.
+  batch:
+    timeout: 5s
+    send_batch_size: 1024
+
+  # Every series carries which stack it came from, so a later platform
+  # Collector cannot be confused with this one.
+  resource:
+    attributes:
+      - key: deployment.environment
+        value: chaos-demo
+        action: upsert
+
+exporters:
+  # Prometheus scrapes this endpoint. Not remote-write: a pull keeps the
+  # Collector stateless and lets Prometheus own retention.
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    # Without this the resource attributes above never reach a series.
+    resource_to_telemetry_conversion:
+      enabled: true
+
+  # Traces and logs land here until task 47. `debug` writes a summary to the
+  # Collector's own log, so "is anything arriving?" has an answer today.
+  debug:
+    verbosity: basic
+
+service:
+  telemetry:
+    logs:
+      level: info
+    metrics:
+      # The Collector's own metrics, on the port prometheus.yml scrapes as
+      # `chaos-demo-collector-internal`. Without this the job is configured
+      # and permanently down -- which is worse than not having it, because a
+      # target that is always down is one nobody looks at.
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [resource, batch]
+      exporters: [prometheus]
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]
