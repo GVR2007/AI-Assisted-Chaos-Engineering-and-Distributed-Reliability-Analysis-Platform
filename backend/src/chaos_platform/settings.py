@@ -60,6 +60,14 @@ MINIMUM_API_TOKEN_LENGTH: Final = 16
 MINIMUM_PORT: Final = 1
 MAXIMUM_PORT: Final = 65535
 
+#: Defaults live here as named constants rather than inline literals, so
+#: the value an operator inherits has one spelling and one place to change.
+DEFAULT_API_HOST: Final = "127.0.0.1"
+DEFAULT_API_PORT: Final = 8000
+DEFAULT_PROMETHEUS_BASE_URL: Final = "http://localhost:9090"
+DEFAULT_TEMPO_BASE_URL: Final = "http://localhost:3200"
+DEFAULT_LOKI_BASE_URL: Final = "http://localhost:3100"
+
 
 class Environment(StrEnum):
     """Where this process is running."""
@@ -108,8 +116,10 @@ class Settings(BaseSettings):
     api_auth_token: SecretStr
 
     # Control plane. Localhost by default, per design section 9.
-    api_host: str = "127.0.0.1"
-    api_port: int = Field(default=8000, ge=MINIMUM_PORT, le=MAXIMUM_PORT)
+    api_host: str = DEFAULT_API_HOST
+    api_port: int = Field(
+        default=DEFAULT_API_PORT, ge=MINIMUM_PORT, le=MAXIMUM_PORT
+    )
 
     # AI analysis is optional: without a key a run still completes, with its
     # analysis section marked unavailable (design section 11).
@@ -117,9 +127,9 @@ class Settings(BaseSettings):
     claude_model_id: str = DEFAULT_CLAUDE_MODEL_ID
 
     # Observability backends.
-    prometheus_base_url: AnyHttpUrl = "http://localhost:9090"  # type: ignore[assignment]
-    tempo_base_url: AnyHttpUrl = "http://localhost:3200"  # type: ignore[assignment]
-    loki_base_url: AnyHttpUrl = "http://localhost:3100"  # type: ignore[assignment]
+    prometheus_base_url: AnyHttpUrl = DEFAULT_PROMETHEUS_BASE_URL  # type: ignore[assignment]
+    tempo_base_url: AnyHttpUrl = DEFAULT_TEMPO_BASE_URL  # type: ignore[assignment]
+    loki_base_url: AnyHttpUrl = DEFAULT_LOKI_BASE_URL  # type: ignore[assignment]
 
     environment: Environment = Environment.LOCAL
     log_level: LogLevel = LogLevel.INFO
