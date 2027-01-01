@@ -544,6 +544,13 @@ def test_describe_masks_a_credentialed_url_even_if_validation_is_bypassed() -> N
     assert "bypassed-password" not in rendered
 
 
+def _empty_env_file(directory: Path) -> Path:
+    """An existing but empty env file, which the loader accepts."""
+    path = directory / "empty_env_file"
+    path.write_text("")
+    return path
+
+
 # --- F4: the startup record must actually reach a handler ---
 
 
@@ -554,7 +561,7 @@ def test_the_settings_record_is_emitted_by_a_real_process(
     script = "import chaos_platform.app  # noqa: F401"
     environment = {
         **os.environ,
-        "CHAOS_ENV_FILE": str(tmp_path / "absent.env"),
+        "CHAOS_ENV_FILE": str(_empty_env_file(tmp_path)),
         "CHAOS_DATABASE_URL": "postgresql://u:p@localhost:5432/db",
         "CHAOS_API_AUTH_TOKEN": "a-real-generated-token-0123",
         "CHAOS_LOG_LEVEL": "INFO",
@@ -652,3 +659,43 @@ def test_the_suppressed_cause_does_not_expose_the_rejected_secret(
     # reachable on __context__, so the rendering itself must be clean.
     assert "context-leaked-pw" not in str(raised.value)
     assert "context-leaked-pw" not in str(raised.value.__context__)
+
+
+# --- F7: an env file the operator asked for must exist ---
+
+
+def test_an_explicitly_named_env_file_that_is_missing_is_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Arrange: a mistyped path, with the required variables already exported
+    # so nothing else would fail.
+    missing = tmp_path / "typo.env"
+    monkeypatch.setenv("CHAOS_ENV_FILE", str(missing))
+
+    # Act / Assert: silently falling back to defaults hides the typo.
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+    assert str(missing) in str(raised.value)
+
+
+def test_an_env_file_that_is_a_directory_is_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Arrange
+    monkeypatch.setenv("CHAOS_ENV_FILE", str(tmp_path))
+
+    # Act / Assert
+    with pytest.raises(SettingsError):
+        load_settings()
+
+
+def test_an_absent_default_env_file_is_still_tolerated(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Arrange: no CHAOS_ENV_FILE at all, and no .env on disk.
+    monkeypatch.delenv("CHAOS_ENV_FILE", raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    # Act / Assert: the implicit default stays optional, since the environment
+    # alone is a legitimate way to configure the platform.
+    assert load_settings() is not None

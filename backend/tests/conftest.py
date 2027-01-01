@@ -19,12 +19,17 @@ import pytest
 
 from chaos_platform.settings import ENV_PREFIX
 
-# Pointing the loader at a file that does not exist keeps a developer's real
-# backend/.env out of the suite, so test results never depend on it.
-_ABSENT_ENV_FILE: Final = str(Path(__file__).resolve().parent / "no-such-file.env")
+# Pointing the loader at a tracked empty file keeps a developer's real
+# backend/.env out of the suite without relying on a missing path, which the
+# loader now refuses. The file is deliberately extension-less: .gitignore
+# excludes every *.env variant, so an `.env`-suffixed fixture would not be
+# committed and CI would not have it.
+_EMPTY_ENV_FILE: Final = str(
+    Path(__file__).resolve().parent / "fixtures" / "empty_env_file"
+)
 
 TEST_ENVIRONMENT: Final[dict[str, str]] = {
-    "CHAOS_ENV_FILE": _ABSENT_ENV_FILE,
+    "CHAOS_ENV_FILE": _EMPTY_ENV_FILE,
     "CHAOS_DATABASE_URL": "postgresql://chaos:fake-test-password@localhost:5432/chaos_test",
     "CHAOS_API_AUTH_TOKEN": "fake-test-api-token-0123456789",
 }

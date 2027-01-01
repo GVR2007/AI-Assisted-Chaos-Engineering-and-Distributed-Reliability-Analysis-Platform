@@ -228,6 +228,14 @@ def load_settings() -> Settings:
             invalid. The message names every variable at fault.
     """
     env_file = os.environ.get(ENV_FILE_VARIABLE, DEFAULT_ENV_FILE)
+    # An explicitly named file must exist. Falling back to defaults on a typo
+    # leaves the operator with a normal-looking startup and the wrong
+    # configuration. The implicit default stays optional, because configuring
+    # entirely through the environment is legitimate.
+    if ENV_FILE_VARIABLE in os.environ and not os.path.isfile(env_file):
+        raise SettingsError(
+            f"{ENV_FILE_VARIABLE} names {env_file!r}, which is not a readable file"
+        )
     try:
         return Settings(_env_file=env_file)  # type: ignore[call-arg]
     except ValidationError as error:
