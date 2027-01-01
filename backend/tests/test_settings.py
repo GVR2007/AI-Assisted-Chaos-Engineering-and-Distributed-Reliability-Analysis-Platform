@@ -901,3 +901,33 @@ def test_a_non_postgres_dsn_is_refused(
     # Act / Assert
     with pytest.raises(SettingsError, match="CHAOS_DATABASE_URL"):
         load_settings()
+
+
+def test_the_suite_passes_even_when_chaos_variables_are_exported(
+    tmp_path: Path,
+) -> None:
+    # Arrange: reproduce the original defect - a developer with CHAOS_* in
+    # their shell saw failures. Asserting the baseline fixture alone cannot
+    # prove this, because the condition only exists outside the suite.
+    environment = {
+        **os.environ,
+        "CHAOS_CLAUDE_API_KEY": "sk-ambient-from-the-developers-shell",
+        "CHAOS_API_PORT": "9999",
+        "CHAOS_LOG_LEVEL": "DEBUG",
+    }
+    backend_root = Path(__file__).resolve().parents[1]
+
+    # Act: a nested session over the tests the ambient values would disturb.
+    result = subprocess.run(
+        [
+            sys.executable, "-m", "pytest", "-q", "--no-cov", "-p", "no:cacheprovider",
+            "tests/test_settings.py", "-k", "ai_analysis or unconfigured_secret or documented_defaults",
+        ],
+        capture_output=True,
+        text=True,
+        env=environment,
+        cwd=str(backend_root),
+    )
+
+    # Assert
+    assert result.returncode == 0, result.stdout + result.stderr
