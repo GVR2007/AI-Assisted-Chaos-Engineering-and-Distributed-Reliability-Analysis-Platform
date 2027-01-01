@@ -1,0 +1,38 @@
+-- Schema for the demo-app Postgres.
+--
+-- This database belongs to the demo application only. The platform's own
+-- Postgres is a different container with different credentials, and nothing
+-- here is shared with it.
+
+CREATE TABLE IF NOT EXISTS stock (
+    sku         TEXT PRIMARY KEY,
+    quantity    INTEGER NOT NULL CHECK (quantity >= 0),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+    order_id      TEXT PRIMARY KEY,
+    sku           TEXT NOT NULL,
+    quantity      INTEGER NOT NULL CHECK (quantity > 0),
+    amount_cents  INTEGER NOT NULL CHECK (amount_cents >= 0),
+    -- The trace that created the row, so a run's evidence links to its orders.
+    trace_id      TEXT NOT NULL DEFAULT '',
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+    order_id      TEXT PRIMARY KEY,
+    amount_cents  INTEGER NOT NULL CHECK (amount_cents >= 0),
+    status        TEXT NOT NULL,
+    trace_id      TEXT NOT NULL DEFAULT '',
+    settled_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS orders_trace_id_idx ON orders (trace_id);
+CREATE INDEX IF NOT EXISTS payments_trace_id_idx ON payments (trace_id);
+
+INSERT INTO stock (sku, quantity) VALUES
+    ('demo-widget', 500),
+    ('demo-gadget', 250),
+    ('demo-sprocket', 75)
+ON CONFLICT (sku) DO NOTHING;

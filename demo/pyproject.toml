@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chaos-demo-app"
+version = "0.1.0"
+description = "Demo distributed application the chaos platform runs experiments against"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "httpx>=0.28",
+  "asyncpg>=0.30",
+  "redis>=5.2",
+  "opentelemetry-sdk>=1.46",
+  "opentelemetry-exporter-otlp-proto-http>=1.46",
+  "opentelemetry-instrumentation-fastapi>=0.67b0",
+  "opentelemetry-instrumentation-httpx>=0.67b0",
+  "opentelemetry-instrumentation-asyncpg>=0.67b0",
+  "opentelemetry-instrumentation-redis>=0.67b0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.25",
+  "pytest-cov>=6.0",
+  "pyyaml>=6.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = [
+  "--cov=src/demo_app",
+  "--cov-report=term-missing",
+  "--cov-fail-under=80",
+  "--strict-markers",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["src/demo_app"]
+# Same exclusions as the platform backend: nothing here weakens the gate.
+omit = [
+  "*/migrations/*",
+  "*/_generated/*",
+  "*/__main__.py",
+]
+
+[tool.coverage.report]
+# Without this, a subpackage that lacks __init__.py is invisible to
+# coverage: its statements are never counted and the gate passes.
+include_namespace_packages = true
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+]

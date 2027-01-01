@@ -1,0 +1,192 @@
+"""The asynchronous ``orders -> payments`` hop, over Redis Streams.
+
+Section 7 makes this hop asynchronous on purpose: when payments is faulted the
+symptom must be consumer lag and backpressure, not request errors. So the
+publisher never raises into the request path, and the consumer is a separate
+loop that acknowledges only what it has written.
+
+No HTTP headers exist on this hop, so the W3C trace context travels as a field
+of the message and the consumer continues the producing trace.
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from typing import Any, Protocol
+
+from opentelemetry import trace
+
+from ..config import PAYMENTS_GROUP, PAYMENTS_STREAM
+from ..errors import DependencyError, DependencyUnavailable
+from ..execute import call_with_policy
+from ..policies import HopPolicy
+from ..telemetry import extract_trace_context, inject_trace_context
+
+logger = logging.getLogger(__name__)
+_tracer = trace.get_tracer("demo_app.payments")
+
+# Bounds the stream so an unconsumed backlog cannot exhaust Redis memory.
+STREAM_MAX_LENGTH = 10_000
+
+
+class StreamRedisLike(Protocol):
+    """The slice of ``redis.asyncio.Redis`` the stream hop uses."""
+
+    async def xadd(
+        self, name: str, fields: dict[str, Any], maxlen: int | None = None, approximate: bool = True
+    ) -> Any: ...
+
+    async def xgroup_create(
+        self, name: str, groupname: str, id: str = "$", mkstream: bool = False
+    ) -> Any: ...
+
+    async def xreadgroup(
+        self,
+        groupname: str,
+        consumername: str,
+        streams: dict[str, str],
+        count: int | None = None,
+        block: int | None = None,
+    ) -> Any: ...
+
+    async def xack(self, name: str, groupname: str, *ids: Any) -> Any: ...
+
+
+@dataclass(frozen=True, slots=True)
+class PaymentRequest:
+    """One payment asked for by the orders service."""
+
+    order_id: str
+    amount_cents: int
+
+    def to_fields(self) -> dict[str, str]:
+        fields = {"order_id": self.order_id, "amount_cents": str(self.amount_cents)}
+        return inject_trace_context(fields)
+
+    @classmethod
+    def from_fields(cls, fields: dict[str, str]) -> PaymentRequest:
+        return cls(
+            order_id=fields["order_id"],
+            amount_cents=int(fields["amount_cents"]),
+        )
+
+
+class PaymentsPublisher:
+    """Publishes payment requests without ever failing the caller's request."""
+
+    def __init__(
+        self,
+        redis: StreamRedisLike,
+        policy: HopPolicy,
+        stream: str = PAYMENTS_STREAM,
+    ) -> None:
+        self._redis = redis
+        self._policy = policy
+        self._stream = stream
+
+    @property
+    def policy(self) -> HopPolicy:
+        return self._policy
+
+    async def publish(self, request: PaymentRequest) -> str | None:
+        """Return the message id, or ``None`` when the broker would not take it.
+
+        The failure is recorded and returned, never raised: this hop's failure
+        mode is backpressure, so the order still succeeds.
+        """
+
+        async def attempt() -> Any:
+            try:
+                return await self._redis.xadd(
+                    self._stream,
+                    request.to_fields(),
+                    maxlen=STREAM_MAX_LENGTH,
+                    approximate=True,
+                )
+            except Exception as exc:  # noqa: BLE001 - driver errors vary by client
+                raise DependencyUnavailable(self._policy.name, str(exc)) from exc
+
+        try:
+            message_id = await call_with_policy(self._policy, attempt)
+        except DependencyError as exc:
+            logger.warning(
+                "payment publish failed, order proceeds: %s", exc.detail
+            )
+            return None
+        return _as_text(message_id)
+
+
+class PaymentsConsumer:
+    """Drains the payments stream into the demo-app Postgres."""
+
+    def __init__(
+        self,
+        redis: StreamRedisLike,
+        record: Any,
+        stream: str = PAYMENTS_STREAM,
+        group: str = PAYMENTS_GROUP,
+        consumer_name: str = "payments-1",
+    ) -> None:
+        self._redis = redis
+        self._record = record
+        self._stream = stream
+        self._group = group
+        self._consumer_name = consumer_name
+
+    async def ensure_group(self) -> None:
+        """Create the consumer group, tolerating one that already exists."""
+        try:
+            await self._redis.xgroup_create(
+                self._stream, self._group, id="0", mkstream=True
+            )
+        except Exception as exc:  # noqa: BLE001 - BUSYGROUP is the normal case
+            if "BUSYGROUP" not in str(exc):
+                raise
+
+    async def poll_once(self, count: int = 16, block_ms: int = 1000) -> int:
+        """Read one batch and return how many messages were processed."""
+        batches = await self._redis.xreadgroup(
+            self._group,
+            self._consumer_name,
+            {self._stream: ">"},
+            count=count,
+            block=block_ms,
+        )
+        processed = 0
+        for _stream, messages in batches or []:
+            for message_id, fields in messages:
+                if await self._handle(message_id, _decode_fields(fields)):
+                    processed += 1
+        return processed
+
+    async def _handle(self, message_id: Any, fields: dict[str, str]) -> bool:
+        try:
+            request = PaymentRequest.from_fields(fields)
+        except (KeyError, ValueError):
+            logger.error("discarding unreadable payment message %s", message_id)
+            await self._redis.xack(self._stream, self._group, message_id)
+            return False
+        context = extract_trace_context(fields)
+        with _tracer.start_as_current_span("payments.process", context=context) as span:
+            span.set_attribute("demo.order_id", request.order_id)
+            trace_id = format(span.get_span_context().trace_id, "032x")
+            try:
+                await self._record(request, trace_id)
+            except DependencyError as exc:
+                # Not acknowledged: the message stays pending and the lag the
+                # analysis engine reads is real.
+                logger.warning("payment not recorded, leaving pending: %s", exc.detail)
+                return False
+        await self._redis.xack(self._stream, self._group, message_id)
+        return True
+
+
+def _as_text(value: Any) -> str:
+    if isinstance(value, bytes):
+        return value.decode(errors="replace")
+    return str(value)
+
+
+def _decode_fields(fields: Any) -> dict[str, str]:
+    return {_as_text(key): _as_text(value) for key, value in dict(fields).items()}

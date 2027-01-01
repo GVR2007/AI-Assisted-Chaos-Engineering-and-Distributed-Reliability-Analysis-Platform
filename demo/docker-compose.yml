@@ -1,0 +1,149 @@
+# The demo distributed application the chaos platform runs experiments against.
+#
+# Its Postgres is a container of its own with credentials of its own. The
+# platform's database is never this one: every variable here is namespaced
+# DEMO_*, so no platform setting can be picked up by accident, and the
+# container, volume, network and host ports are all demo-scoped.
+#
+# Host ports sit in the 18080+ range to stay clear of anything else local.
+
+name: chaos-demo
+
+x-otlp: &otlp
+  # Task 5 builds the Collector. Until it exists the variable is empty, which
+  # turns export off rather than leaving the services retrying a dead socket.
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${DEMO_OTLP_ENDPOINT:-}
+  DEMO_OTEL_EXPORT_INTERVAL_MILLIS: ${DEMO_OTEL_EXPORT_INTERVAL_MILLIS:-5000}
+
+x-demo-postgres: &demo-postgres
+  DEMO_POSTGRES_HOST: demo-postgres
+  DEMO_POSTGRES_PORT: "5432"
+  DEMO_POSTGRES_DB: ${DEMO_POSTGRES_DB:-demo_app}
+  DEMO_POSTGRES_USER: ${DEMO_POSTGRES_USER:-demo_app_user}
+  DEMO_POSTGRES_PASSWORD: ${DEMO_POSTGRES_PASSWORD:-demo_app_local_placeholder}
+
+x-demo-redis: &demo-redis
+  DEMO_REDIS_HOST: demo-redis
+  DEMO_REDIS_PORT: "6379"
+
+x-service: &service
+  build:
+    context: .
+    dockerfile: Dockerfile
+    # The build needs PyPI. Some local Docker setups give build containers no
+    # working resolver on the default bridge; host networking sidesteps that
+    # and affects the build only, never the running services.
+    network: host
+  restart: unless-stopped
+  networks: [demo]
+  healthcheck:
+    test:
+      - CMD
+      - python
+      - -c
+      - "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"
+    interval: 5s
+    timeout: 3s
+    retries: 10
+    start_period: 10s
+
+services:
+  demo-postgres:
+    image: postgres:16-alpine
+    container_name: chaos-demo-postgres
+    environment:
+      POSTGRES_DB: ${DEMO_POSTGRES_DB:-demo_app}
+      POSTGRES_USER: ${DEMO_POSTGRES_USER:-demo_app_user}
+      POSTGRES_PASSWORD: ${DEMO_POSTGRES_PASSWORD:-demo_app_local_placeholder}
+    ports:
+      - "${DEMO_POSTGRES_HOST_PORT:-18432}:5432"
+    volumes:
+      - demo-postgres-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks: [demo]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  demo-redis:
+    image: redis:7-alpine
+    container_name: chaos-demo-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "${DEMO_REDIS_HOST_PORT:-18379}:6379"
+    networks: [demo]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  gateway:
+    <<: *service
+    container_name: chaos-demo-gateway
+    environment:
+      <<: *otlp
+      DEMO_SERVICE: gateway
+      DEMO_ORDERS_URL: http://orders:8000
+    ports:
+      - "${DEMO_GATEWAY_PORT:-18080}:8000"
+    depends_on:
+      orders:
+        condition: service_started
+
+  orders:
+    <<: *service
+    container_name: chaos-demo-orders
+    environment:
+      <<: [*otlp, *demo-postgres, *demo-redis]
+      DEMO_SERVICE: orders
+      DEMO_INVENTORY_URL: http://inventory:8000
+    ports:
+      - "${DEMO_ORDERS_PORT:-18081}:8000"
+    depends_on:
+      demo-postgres:
+        condition: service_healthy
+      demo-redis:
+        condition: service_healthy
+      inventory:
+        condition: service_started
+
+  inventory:
+    <<: *service
+    container_name: chaos-demo-inventory
+    environment:
+      <<: [*otlp, *demo-postgres, *demo-redis]
+      DEMO_SERVICE: inventory
+    ports:
+      - "${DEMO_INVENTORY_PORT:-18082}:8000"
+    depends_on:
+      demo-postgres:
+        condition: service_healthy
+      demo-redis:
+        condition: service_healthy
+
+  payments:
+    <<: *service
+    container_name: chaos-demo-payments
+    environment:
+      <<: [*otlp, *demo-postgres, *demo-redis]
+      DEMO_SERVICE: payments
+    ports:
+      - "${DEMO_PAYMENTS_PORT:-18083}:8000"
+    depends_on:
+      demo-postgres:
+        condition: service_healthy
+      demo-redis:
+        condition: service_healthy
+
+networks:
+  demo:
+    name: chaos-demo-net
+
+volumes:
+  demo-postgres-data:
+    name: chaos-demo-postgres-data
