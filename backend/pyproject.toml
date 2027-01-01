@@ -26,7 +26,7 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = [
-  "--cov=chaos_platform",
+  "--cov=src/chaos_platform",
   "--cov-report=term-missing",
   "--cov-fail-under=80",
   "--strict-markers",
@@ -34,7 +34,7 @@ addopts = [
 
 [tool.coverage.run]
 branch = true
-source = ["chaos_platform"]
+source = ["src/chaos_platform"]
 # Migrations and generated code are excluded from the coverage gate.
 omit = [
   "*/migrations/*",
@@ -43,6 +43,9 @@ omit = [
 ]
 
 [tool.coverage.report]
+# Without this, a subpackage that lacks __init__.py is invisible to
+# coverage: its statements are never counted and the gate passes.
+include_namespace_packages = true
 exclude_lines = [
   "pragma: no cover",
   "if TYPE_CHECKING:",

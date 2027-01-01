@@ -1,10 +1,65 @@
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
-import { useServiceIdentity } from './useServiceIdentity'
+import {
+  DEFAULT_BASE_URL,
+  REQUEST_TIMEOUT_MS,
+  isServiceIdentity,
+  useServiceIdentity,
+  type ServiceIdentity,
+} from './useServiceIdentity'
+
+const IDENTITY: ServiceIdentity = { service: 'chaos-platform', version: '0.1.0' }
+
+function jsonResponse(body: unknown, status = 200) {
+  return { ok: status >= 200 && status < 300, status, json: async () => body }
+}
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.useRealTimers()
+})
+
+describe('isServiceIdentity', () => {
+  test.each([
+    ['a well-formed identity', IDENTITY, true],
+    ['an empty object', {}, false],
+    ['null', null, false],
+    ['a string', 'chaos-platform', false],
+    ['a non-string service', { service: 1, version: '0.1.0' }, false],
+    ['a non-string version', { service: 'chaos-platform', version: 1 }, false],
+    ['a nested object for service', { service: {}, version: '0.1.0' }, false],
+  ])('returns %s -> %s', (_name, value, expected) => {
+    expect(isServiceIdentity(value)).toBe(expected)
+  })
+})
+
+describe('useServiceIdentity request target', () => {
+  test('requests the prefixed path that the dev proxy forwards', async () => {
+    // Arrange
+    const fetchMock = vi.fn(async (_url: string) => jsonResponse(IDENTITY))
+    vi.stubGlobal('fetch', fetchMock)
+
+    // Act
+    renderHook(() => useServiceIdentity())
+
+    // Assert
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(fetchMock.mock.calls[0][0]).toBe(`${DEFAULT_BASE_URL}/`)
+  })
+
+  test('honours an explicit base URL', async () => {
+    // Arrange
+    const fetchMock = vi.fn(async (_url: string) => jsonResponse(IDENTITY))
+    vi.stubGlobal('fetch', fetchMock)
+
+    // Act
+    renderHook(() => useServiceIdentity('/elsewhere'))
+
+    // Assert
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(fetchMock.mock.calls[0][0]).toBe('/elsewhere/')
+  })
 })
 
 describe('useServiceIdentity', () => {
@@ -21,26 +76,19 @@ describe('useServiceIdentity', () => {
 
   test('returns the identity when the backend responds', async () => {
     // Arrange
-    const identity = { service: 'chaos-platform', version: '0.1.0' }
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => ({ ok: true, status: 200, json: async () => identity })),
-    )
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(IDENTITY)))
 
     // Act
     const { result } = renderHook(() => useServiceIdentity())
 
     // Assert
     await waitFor(() => expect(result.current.status).toBe('ready'))
-    expect(result.current).toEqual({ status: 'ready', identity })
+    expect(result.current).toEqual({ status: 'ready', identity: IDENTITY })
   })
 
   test('reports an error when the backend returns a failure status', async () => {
     // Arrange
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })),
-    )
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({}, 503)))
 
     // Act
     const { result } = renderHook(() => useServiceIdentity())
@@ -48,6 +96,25 @@ describe('useServiceIdentity', () => {
     // Assert
     await waitFor(() => expect(result.current.status).toBe('error'))
     expect(result.current).toEqual({ status: 'error', message: 'Backend responded 503' })
+  })
+
+  test.each([
+    ['an empty object', {}],
+    ['null', null],
+    ['a renamed field', { name: 'chaos-platform', version: '0.1.0' }],
+  ])('rejects a 200 response carrying %s instead of trusting it', async (_name, body) => {
+    // Arrange
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(body)))
+
+    // Act
+    const { result } = renderHook(() => useServiceIdentity())
+
+    // Assert
+    await waitFor(() => expect(result.current.status).toBe('error'))
+    expect(result.current).toEqual({
+      status: 'error',
+      message: 'Backend returned an unrecognised identity payload',
+    })
   })
 
   test('reports an error when the request itself rejects', async () => {
@@ -75,44 +142,70 @@ describe('useServiceIdentity', () => {
   })
 })
 
-describe('useServiceIdentity cancellation', () => {
-  test('does not set ready state after the hook unmounts', async () => {
-    // Arrange
-    let resolveFetch: (value: unknown) => void = () => {}
-    const pending = new Promise((resolve) => {
-      resolveFetch = resolve
-    })
-    vi.stubGlobal('fetch', vi.fn(() => pending))
+describe('useServiceIdentity timeout', () => {
+  test('gives up when the control plane never responds', async () => {
+    // Arrange: a fetch that only settles when its signal aborts.
+    vi.useFakeTimers()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_url: string, init: { signal: AbortSignal }) =>
+          new Promise((_resolve, reject) => {
+            init.signal.addEventListener('abort', () =>
+              reject(new DOMException('Aborted', 'AbortError')),
+            )
+          }),
+      ),
+    )
 
     // Act
-    const { result, unmount } = renderHook(() => useServiceIdentity())
-    unmount()
-    resolveFetch({
-      ok: true,
-      status: 200,
-      json: async () => ({ service: 'chaos-platform', version: '0.1.0' }),
+    const { result } = renderHook(() => useServiceIdentity())
+    expect(result.current.status).toBe('loading')
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS)
     })
-    await pending
 
     // Assert
-    expect(result.current.status).toBe('loading')
+    expect(result.current).toEqual({
+      status: 'error',
+      message: `Control plane did not respond within ${REQUEST_TIMEOUT_MS}ms`,
+    })
   })
+})
 
-  test('does not set error state after the hook unmounts', async () => {
-    // Arrange
-    let rejectFetch: (reason: unknown) => void = () => {}
-    const pending = new Promise((_resolve, reject) => {
-      rejectFetch = reject
+describe('useServiceIdentity staleness', () => {
+  test('ignores a slow response from a base URL that is no longer current', async () => {
+    // Arrange: hold each request open so we control the resolution order.
+    const pending = new Map<string, (body: ServiceIdentity) => void>()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (url: string) =>
+          new Promise((resolve) => {
+            pending.set(url, (body) => resolve(jsonResponse(body)))
+          }),
+      ),
+    )
+    const newIdentity: ServiceIdentity = { service: 'new-service', version: '2.0.0' }
+    const staleIdentity: ServiceIdentity = { service: 'stale-service', version: '1.0.0' }
+
+    // Act: switch base URL, then let the NEW request win and the OLD one land late.
+    const { result, rerender } = renderHook(({ base }) => useServiceIdentity(base), {
+      initialProps: { base: '/old' },
     })
-    vi.stubGlobal('fetch', vi.fn(() => pending))
+    rerender({ base: '/new' })
 
-    // Act
-    const { result, unmount } = renderHook(() => useServiceIdentity())
-    unmount()
-    rejectFetch(new Error('Network down'))
-    await pending.catch(() => undefined)
+    pending.get('/new/')!(newIdentity)
+    await waitFor(() => expect(result.current.status).toBe('ready'))
 
-    // Assert
-    expect(result.current.status).toBe('loading')
+    pending.get('/old/')!(staleIdentity)
+    // Let the stale response run its full chain (fetch -> json -> setState)
+    // so that an unguarded write would land before the assertion below.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+
+    // Assert: the stale response must not overwrite the current one.
+    expect(result.current).toEqual({ status: 'ready', identity: newIdentity })
   })
 })

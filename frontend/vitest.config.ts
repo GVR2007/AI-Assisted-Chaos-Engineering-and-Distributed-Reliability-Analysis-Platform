@@ -1,12 +1,18 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
-/** Coverage floor applied to components and hooks, per task 1's acceptance. */
-const EIGHTY_PERCENT = {
+/**
+ * Coverage floor applied to components and hooks, per task 1's acceptance.
+ *
+ * `perFile` matters: without it the thresholds are averaged across each glob,
+ * so one wholly untested file hides behind its covered neighbours.
+ */
+const EIGHTY_PERCENT_PER_FILE = {
   statements: 80,
   branches: 80,
   functions: 80,
   lines: 80,
+  perFile: true,
 }
 
 export default defineConfig({
@@ -28,8 +34,16 @@ export default defineConfig({
         'src/**/_generated/**',
       ],
       thresholds: {
-        'src/components/**': EIGHTY_PERCENT,
-        'src/hooks/**': EIGHTY_PERCENT,
+        // Global floor, so code that sits outside the globs below - or code
+        // moved out of them by a rename - is still gated rather than silently
+        // ungoverned.
+        statements: 80,
+        branches: 80,
+        functions: 80,
+        lines: 80,
+        perFile: true,
+        'src/components/**': EIGHTY_PERCENT_PER_FILE,
+        'src/hooks/**': EIGHTY_PERCENT_PER_FILE,
       },
     },
   },
