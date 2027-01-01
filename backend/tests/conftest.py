@@ -17,6 +17,8 @@ from typing import Final
 
 import pytest
 
+from chaos_platform.settings import ENV_PREFIX
+
 # Pointing the loader at a file that does not exist keeps a developer's real
 # backend/.env out of the suite, so test results never depend on it.
 _ABSENT_ENV_FILE: Final = str(Path(__file__).resolve().parent / "no-such-file.env")
@@ -32,6 +34,14 @@ os.environ.update(TEST_ENVIRONMENT)
 
 @pytest.fixture(autouse=True)
 def baseline_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Restore the baseline environment around every test."""
+    """Install exactly the baseline environment around every test.
+
+    Clearing every CHAOS_* variable first matters: without it a developer who
+    exports one inherits it into the suite. An exported CHAOS_CLAUDE_API_KEY
+    failed two tests, and an exported default could also mask a wrong default
+    by supplying the expected value from the shell.
+    """
+    for name in [key for key in os.environ if key.upper().startswith(ENV_PREFIX)]:
+        monkeypatch.delenv(name, raising=False)
     for name, value in TEST_ENVIRONMENT.items():
         monkeypatch.setenv(name, value)
