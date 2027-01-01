@@ -565,8 +565,13 @@ def test_the_settings_record_is_emitted_by_a_real_process(
 ) -> None:
     # Arrange: a real interpreter, so no caplog handler can fake the result.
     script = "import chaos_platform.app  # noqa: F401"
+    backend_root = Path(__file__).resolve().parents[1]
     environment = {
         **os.environ,
+        # Pin the import path to this tree. Without it the editable install
+        # decides which chaos_platform is imported, so the test could pass
+        # against source other than the one under test.
+        "PYTHONPATH": str(backend_root / "src"),
         "CHAOS_ENV_FILE": str(_empty_env_file(tmp_path)),
         "CHAOS_DATABASE_URL": "postgresql://u:p@localhost:5432/db",
         "CHAOS_API_AUTH_TOKEN": "a-real-generated-token-0123",

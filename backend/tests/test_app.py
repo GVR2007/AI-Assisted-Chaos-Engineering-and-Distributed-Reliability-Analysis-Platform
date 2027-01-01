@@ -1,6 +1,11 @@
 """Tests for the FastAPI application skeleton."""
 
 import pytest
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from chaos_platform import SERVICE_NAME, __version__
@@ -90,3 +95,39 @@ def test_create_app_accepts_already_loaded_settings() -> None:
 
     # Assert
     assert app.state.settings is settings
+
+
+# --- F11: the real import path, not just the factory ---
+
+
+def test_importing_the_app_without_configuration_exits_non_zero(
+    tmp_path: Path,
+) -> None:
+    # Arrange: uvicorn loads `chaos_platform.app:app`, so the module-level
+    # build is the path that actually runs. The factory tests never touch it.
+    empty_env = tmp_path / "empty_env_file"
+    empty_env.write_text("")
+    environment = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.upper().startswith("CHAOS_")
+    }
+    backend_root = Path(__file__).resolve().parents[1]
+    # Pin the import path to this tree, not the editable install.
+    environment["PYTHONPATH"] = str(backend_root / "src")
+    environment["CHAOS_ENV_FILE"] = str(empty_env)
+    environment["CHAOS_API_AUTH_TOKEN"] = "a-real-generated-token-0123"
+
+    # Act
+    result = subprocess.run(
+        [sys.executable, "-c", "import chaos_platform.app"],
+        capture_output=True,
+        text=True,
+        env=environment,
+        cwd=str(Path(__file__).resolve().parents[1]),
+    )
+
+    # Assert
+    assert result.returncode != 0
+    assert "CHAOS_DATABASE_URL" in result.stderr
+    assert "a-real-generated-token-0123" not in result.stderr
