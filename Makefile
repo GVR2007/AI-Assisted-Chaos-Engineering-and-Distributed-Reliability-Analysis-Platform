@@ -15,7 +15,7 @@ BACKEND_PY := $(BACKEND_VENV)/bin/python
 BACKEND_STAMP := $(BACKEND_VENV)/.install-stamp
 FRONTEND_STAMP := frontend/node_modules/.install-stamp
 
-.PHONY: help install test test-backend test-frontend build typecheck clean
+.PHONY: help install test test-backend test-frontend build typecheck migrate clean
 .DEFAULT_GOAL := help
 
 help: ## Show the available commands
@@ -40,6 +40,9 @@ test-backend: $(BACKEND_STAMP) ## Run backend pytest with the 80% coverage gate
 
 test-frontend: $(FRONTEND_STAMP) ## Run frontend vitest with the 80% per-file thresholds
 	cd frontend && npm run test
+
+migrate: $(BACKEND_STAMP) ## Apply database migrations to CHAOS_PLATFORM_DATABASE_URL
+	cd backend && ../$(BACKEND_PY) -m alembic upgrade head
 
 build: $(FRONTEND_STAMP) ## Build the frontend for production
 	cd frontend && npm run build

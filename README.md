@@ -42,6 +42,31 @@ The frontend thresholds are **per file** and apply both globally and to
 untested file hide behind its covered neighbours, and globs alone would stop
 gating any code moved out of those two directories.
 
+### Database, schema and migrations
+
+The platform stores its experiments, runs and evidence in Postgres. The
+connection URL comes from `CHAOS_PLATFORM_DATABASE_URL` and defaults to
+`postgresql+psycopg://chaos@localhost:5432/chaos_platform`, which carries no
+password: nothing in the source tree holds a credential.
+
+```bash
+export CHAOS_PLATFORM_DATABASE_URL=postgresql+psycopg://chaos@localhost:5432/chaos_platform
+make migrate          # apply every migration
+```
+
+Alembic lives in `backend/src/chaos_platform/migrations`, configured by
+`backend/alembic.ini`. Roll back with
+`cd backend && .venv/bin/python -m alembic downgrade -1`; a downgrade to
+`base` leaves an empty database, which the test suite asserts by rebuilding
+the schema afterwards.
+
+The schema tests run against a real Postgres, because the schema relies on
+JSONB, a partial unique index and a plpgsql trigger. By default the suite
+starts its own throwaway container on port 54329 and removes it afterwards;
+set `CHAOS_TEST_DATABASE_URL` to use a server you already have, which is what
+CI does. Without either, those tests skip with the reason, and the rest of
+the suite still runs.
+
 ### Running the two halves together
 
 ```bash
