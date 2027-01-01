@@ -32,6 +32,11 @@ POLL_ERROR_BACKOFF_SECONDS = 1.0
 # fault that clears must settle within a demo (issue #10).
 POLLS_BETWEEN_RECLAIMS = 10
 
+# A single failed poll is ordinary -- a restarting cache, a dropped socket.
+# This many in a row is an outage, and says so at ERROR rather than burying
+# it among warnings (issue #11).
+CONSECUTIVE_FAILURES_BEFORE_ERROR = 3
+
 logger = logging.getLogger(__name__)
 
 
@@ -64,10 +69,14 @@ async def consume_forever(
     and publishes the pending depth as a metric.
     """
     polls = 0
+    failures = 0
     while True:
         try:
             await consumer.poll_once()
             polls += 1
+            if failures:
+                logger.info("payments poll recovered after %d failure(s)", failures)
+                failures = 0
             if polls % polls_between_reclaims == 0:
                 reclaimed = await consumer.reclaim_pending()
                 if reclaimed:
@@ -76,7 +85,17 @@ async def consume_forever(
         except asyncio.CancelledError:
             raise
         except Exception as exc:  # noqa: BLE001 - the loop must outlive Redis
-            logger.warning("payments poll failed, retrying: %s", exc)
+            failures += 1
+            metrics.payments_poll_failures().add(1)
+            if failures >= CONSECUTIVE_FAILURES_BEFORE_ERROR:
+                logger.error(
+                    "payments poll has failed %d times in a row, no payment is"
+                    " settling: %s",
+                    failures,
+                    exc,
+                )
+            else:
+                logger.warning("payments poll failed, retrying: %s", exc)
             await asyncio.sleep(POLL_ERROR_BACKOFF_SECONDS)
 
 
@@ -87,7 +106,18 @@ def create_app(deps: PaymentsDeps, *, run_consumer: bool = True) -> FastAPI:
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         task: asyncio.Task[None] | None = None
         if run_consumer:
-            await deps.consumer.start()
+            # Never fatal: wiring.py promises a service starts even when its
+            # dependencies are faulted, and a payments process that refuses to
+            # boot takes /healthz down with it (issue #11). The loop recreates
+            # the group on its own once the cache answers again.
+            try:
+                await deps.consumer.start()
+            except Exception as exc:  # noqa: BLE001 - the cache may be down
+                logger.error(
+                    "payments started without its consumer group, no payment"
+                    " will settle until the cache answers: %s",
+                    exc,
+                )
             task = asyncio.create_task(consume_forever(deps.consumer))
         try:
             yield

@@ -63,6 +63,11 @@ class FakeRedis:
     # acked or claimed -- which is the behaviour issue #10 is about.
     delivered: dict[str, dict[str, str]] = field(default_factory=dict)
     claims: list[str] = field(default_factory=list)
+    # A real cache with no persistence loses its consumer groups on restart,
+    # after which every read fails with NOGROUP until something recreates it
+    # (issue #11). `group_exists` models that: set it False to simulate a
+    # restart, and xgroup_create sets it back.
+    group_exists: bool = True
     _next_id: int = 0
 
     async def _gate(self) -> None:
@@ -99,6 +104,7 @@ class FakeRedis:
         if self.group_error is not None:
             raise self.group_error
         self.groups.append((name, groupname))
+        self.group_exists = True
         return True
 
     async def xreadgroup(
@@ -111,6 +117,11 @@ class FakeRedis:
     ) -> Any:
         await self._gate()
         self.reads.append((groupname, consumername))
+        if not self.group_exists:
+            raise RuntimeError(
+                f"NOGROUP No such consumer group '{groupname}' for key name"
+                f" '{next(iter(streams))}'"
+            )
         if not self.stream:
             # A real XREADGROUP blocks for `block` ms on an empty stream. The
             # fake has to yield too, or a polling loop never lets go of the

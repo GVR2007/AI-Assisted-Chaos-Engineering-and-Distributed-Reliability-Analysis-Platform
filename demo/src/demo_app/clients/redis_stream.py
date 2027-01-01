@@ -36,6 +36,12 @@ RECLAIM_MIN_IDLE_MS = 30_000
 RECLAIM_BATCH = 16
 RECLAIM_START_ID = "0-0"
 
+# Redis answers a read against a group that does not exist with NOGROUP. The
+# demo cache runs without persistence, so a restart drops the group and every
+# read fails this way until something recreates it (issue #11).
+GROUP_MISSING_MARKER = "NOGROUP"
+GROUP_EXISTS_MARKER = "BUSYGROUP"
+
 
 class StreamRedisLike(Protocol):
     """The slice of ``redis.asyncio.Redis`` the stream hop uses."""
@@ -161,7 +167,7 @@ class PaymentsConsumer:
                 self._stream, self._group, id="0", mkstream=True
             )
         except Exception as exc:  # noqa: BLE001 - BUSYGROUP is the normal case
-            if "BUSYGROUP" not in str(exc):
+            if GROUP_EXISTS_MARKER not in str(exc):
                 raise
 
     async def start(self) -> int:
@@ -212,14 +218,30 @@ class PaymentsConsumer:
         return processed
 
     async def poll_once(self, count: int = 16, block_ms: int = 1000) -> int:
-        """Read one batch and return how many messages were processed."""
-        batches = await self._redis.xreadgroup(
-            self._group,
-            self._consumer_name,
-            {self._stream: ">"},
-            count=count,
-            block=block_ms,
-        )
+        """Read one batch and return how many messages were processed.
+
+        A group that has gone missing is recreated and the poll returns
+        empty-handed, so the next one makes progress. Any other broker
+        failure is raised: only this one case is recoverable here.
+        """
+        try:
+            batches = await self._redis.xreadgroup(
+                self._group,
+                self._consumer_name,
+                {self._stream: ">"},
+                count=count,
+                block=block_ms,
+            )
+        except Exception as exc:  # noqa: BLE001 - driver errors vary by client
+            if GROUP_MISSING_MARKER not in str(exc):
+                raise
+            logger.error(
+                "consumer group %s is gone, recreating it: no payment settles"
+                " until it is back",
+                self._group,
+            )
+            await self.ensure_group()
+            return 0
         processed = 0
         for _stream, messages in batches or []:
             for message_id, fields in messages:

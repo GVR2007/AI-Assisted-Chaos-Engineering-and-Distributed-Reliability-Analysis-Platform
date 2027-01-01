@@ -86,3 +86,18 @@ def payments_reclaimed() -> Counter:
         unit="1",
         description="Pending payment messages redelivered to a consumer",
     )
+
+
+@cache
+def payments_poll_failures() -> Counter:
+    """Consecutive failures of the payments poll loop.
+
+    A loop that logs each failure at WARNING and carries on looks identical
+    to a quiet service. Counting them lets an alert distinguish a cache that
+    came back from one that never did (issue #11).
+    """
+    return _meter().create_counter(
+        "demo_payments_poll_failures",
+        unit="1",
+        description="Failures of the payments consumer poll loop",
+    )
