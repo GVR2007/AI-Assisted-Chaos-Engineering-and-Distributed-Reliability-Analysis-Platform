@@ -22,7 +22,7 @@ import os
 from enum import StrEnum
 from typing import Any, Final
 
-from pydantic import AnyHttpUrl, Field, SecretStr, ValidationError, field_validator
+from pydantic import AnyHttpUrl, AnyUrl, Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LOGGER: Final = logging.getLogger(__name__)
@@ -170,6 +170,25 @@ class Settings(BaseSettings):
             raise ValueError("must be a pinned model id, not a floating alias")
         return value
 
+    @field_validator(
+        "prometheus_base_url", "tempo_base_url", "loki_base_url", mode="after"
+    )
+    @classmethod
+    def _reject_embedded_credentials(cls, value: AnyHttpUrl) -> AnyHttpUrl:
+        """Refuse a backend URL that carries userinfo.
+
+        Redaction keys off the field's type, and these fields are URLs rather
+        than secrets, so a password inside one would be logged verbatim on
+        every boot. Rejecting it keeps the "secrets stay secret" property
+        true for the whole model instead of only the SecretStr fields.
+        """
+        if value.username or value.password:
+            raise ValueError(
+                "must not embed credentials in the URL, because they would be "
+                "logged in clear text"
+            )
+        return value
+
     @field_validator("api_host", mode="after")
     @classmethod
     def _require_host(cls, value: str) -> str:
@@ -216,6 +235,10 @@ def _describe_value(value: Any) -> str:
         return REDACTED
     if value is None:
         return UNSET
+    if isinstance(value, AnyUrl) and (value.username or value.password):
+        # Defence in depth: validation already refuses these, so reaching here
+        # means a URL field was added without that validator.
+        return REDACTED
     return str(value)
 
 

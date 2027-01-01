@@ -463,3 +463,52 @@ def test_the_example_does_not_enable_ai_analysis(
 
     # Act / Assert: AI stays off until a key is deliberately configured.
     assert load_settings().is_ai_analysis_enabled is False
+
+
+# --- F2: observability URLs must not smuggle credentials past redaction ---
+
+
+@pytest.mark.parametrize(
+    "variable",
+    ["CHAOS_PROMETHEUS_BASE_URL", "CHAOS_TEMPO_BASE_URL", "CHAOS_LOKI_BASE_URL"],
+)
+def test_a_backend_url_carrying_credentials_is_refused(
+    monkeypatch: pytest.MonkeyPatch, variable: str
+) -> None:
+    # Arrange: userinfo in the URL is the one secret redaction cannot mask,
+    # because the field is a URL rather than a SecretStr.
+    monkeypatch.setenv(variable, "http://admin:url-embedded-password@backend:9090")
+
+    # Act / Assert
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+    message = str(raised.value)
+    assert variable in message
+    assert "url-embedded-password" not in message
+
+
+@pytest.mark.parametrize(
+    "variable",
+    ["CHAOS_PROMETHEUS_BASE_URL", "CHAOS_TEMPO_BASE_URL", "CHAOS_LOKI_BASE_URL"],
+)
+def test_a_credential_free_backend_url_is_accepted(
+    monkeypatch: pytest.MonkeyPatch, variable: str
+) -> None:
+    # Arrange / Act / Assert: the fix must not reject ordinary URLs.
+    monkeypatch.setenv(variable, "http://observability.internal:9090/base")
+    assert load_settings() is not None
+
+
+def test_describe_masks_a_credentialed_url_even_if_validation_is_bypassed() -> None:
+    # Arrange: a URL field added later without the rejecting validator. This
+    # cannot arise through load_settings, which is why it is exercised here.
+    from pydantic import AnyHttpUrl
+
+    from chaos_platform.settings import _describe_value
+
+    # Act
+    rendered = _describe_value(AnyHttpUrl("http://admin:bypassed-password@host:9090"))
+
+    # Assert
+    assert rendered == REDACTED
+    assert "bypassed-password" not in rendered
