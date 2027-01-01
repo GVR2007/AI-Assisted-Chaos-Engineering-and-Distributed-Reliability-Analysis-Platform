@@ -62,9 +62,12 @@ logs and error messages. Nothing in the backend ever logs a secret value.
 ### Running the two halves together
 
 ```bash
-cd backend && .venv/bin/python -m uvicorn chaos_platform.app:app --app-dir src
+cd backend && .venv/bin/python -m chaos_platform
 cd frontend && npm run dev
 ```
+
+The backend entry point reads `CHAOS_API_HOST`, `CHAOS_API_PORT` and
+`CHAOS_LOG_LEVEL`, so the localhost bind is deliberate rather than a default.
 
 The dashboard calls the backend under the `/api` prefix, which the Vite dev
 server proxies to the backend and rewrites away. It must not call `/`, which in
