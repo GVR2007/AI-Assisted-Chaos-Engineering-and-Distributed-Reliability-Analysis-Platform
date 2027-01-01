@@ -16,6 +16,7 @@ Work is tracked as a task graph in Neo4j. See
 ```
 backend/    FastAPI control plane (Python 3.12, pytest)
 frontend/   Dashboard (React + TypeScript, Vite, Vitest)
+demo/       Demo distributed application the experiments run against
 scripts/    Task-graph helper for the Neo4j pipeline
 docs/       Problem statement and platform design
 ```
@@ -31,11 +32,15 @@ make build     # build the frontend for production
 make help      # list all commands
 ```
 
-`make test` runs the backend pytest suite with a `--cov-fail-under=80` gate and
-the frontend Vitest suite with 80% statement, branch, function and line
-thresholds. Database migrations and generated files are excluded from coverage.
-CI runs the same commands, installing with `npm ci` so the committed lockfile is
+`make test` runs the backend pytest suite with a `--cov-fail-under=80` gate, the
+demo-app pytest suite with a gate of its own at the same 80% floor, and the
+frontend Vitest suite with 80% statement, branch, function and line thresholds.
+Database migrations and generated files are excluded from coverage. CI runs the
+same commands, installing with `npm ci` so the committed lockfile is
 authoritative.
+
+The demo application has its own virtualenv so the control plane stays free of
+the demo's OpenTelemetry and driver dependencies, and its suite needs no Docker.
 
 The frontend thresholds are **per file** and apply both globally and to
 `src/components/**` and `src/hooks/**`. Aggregate thresholds would let a wholly
@@ -104,3 +109,15 @@ The backend entry point reads `CHAOS_API_HOST`, `CHAOS_API_PORT` and
 The dashboard calls the backend under the `/api` prefix, which the Vite dev
 server proxies to the backend and rewrites away. It must not call `/`, which in
 development is the dashboard's own page.
+
+### The demo application
+
+```bash
+make demo-up      # build and start gateway, orders, inventory, payments + deps
+make demo-smoke   # one checkout across three services, printing the trace id
+make demo-down    # stop it and remove its volumes
+```
+
+See [demo/README.md](demo/README.md) for the topology, the fixed per-hop
+resilience behaviour and why the demo-app Postgres is a separate container with
+separate credentials from the platform's own.

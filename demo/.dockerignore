@@ -1,0 +1,9 @@
+.venv/
+tests/
+scripts/
+htmlcov/
+.pytest_cache/
+.coverage
+**/__pycache__/
+*.egg-info/
+.env
