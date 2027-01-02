@@ -25,6 +25,156 @@
       "type": "HAS_TASK"
     },
     {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:69",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:70",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:71",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:72",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:73",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:74",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:75",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:76",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:77",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:78",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:79",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:80",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:81",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:82",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:83",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:84",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:85",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:86",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:87",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:88",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:89",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:90",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:91",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:92",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:93",
+      "type": "CHANGES"
+    },
+    {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:10",
       "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
@@ -79,10 +229,76 @@
       "type": "HAS_TASK"
     },
     {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:128",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "type": "COMPLETES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:193",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:194",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:195",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:196",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:197",
+      "type": "CHANGES"
+    },
+    {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
       "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
       "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:218",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:219",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:220",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:221",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:222",
+      "type": "CHANGES"
     },
     {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
@@ -95,6 +311,36 @@
       "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
       "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:199",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:200",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:201",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:202",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:203",
+      "type": "CHANGES"
     },
     {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
@@ -125,6 +371,102 @@
       "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:20",
       "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:208",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:216",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:218",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:219",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:220",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:221",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:222",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:224",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:225",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:226",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:227",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:228",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:229",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:230",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:231",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:232",
+      "type": "CHANGES"
     },
     {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
@@ -193,6 +535,222 @@
       "type": "DEPENDS_ON"
     },
     {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:192",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
+      "type": "COMPLETES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:198",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "type": "COMPLETES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:100",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:101",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:102",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:103",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:104",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:105",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:106",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:107",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:108",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:109",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:110",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:111",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:112",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:113",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:114",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:115",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:116",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:117",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:118",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:119",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:120",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:121",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:122",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:123",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:124",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:125",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:126",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:127",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:69",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:71",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:72",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:73",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:76",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:97",
+      "type": "CHANGES"
+    },
+    {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
       "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
@@ -209,6 +767,12 @@
       "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:18",
       "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:204",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "type": "COMPLETES"
     },
     {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:21",
@@ -229,10 +793,22 @@
       "type": "HAS_TASK"
     },
     {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:217",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "type": "COMPLETES"
+    },
+    {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:22",
       "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
       "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:223",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "type": "COMPLETES"
     },
     {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:23",
@@ -257,6 +833,18 @@
       "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:30",
       "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:233",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "type": "COMPLETES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:238",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "type": "COMPLETES"
     },
     {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:24",
@@ -353,6 +941,54 @@
       "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:60",
       "type": "HAS_TASK"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:72",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:73",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:75",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:77",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:95",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:96",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:97",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:98",
+      "type": "CHANGES"
     },
     {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
@@ -753,6 +1389,396 @@
     {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
       "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:129",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:130",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:131",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:132",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:133",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:134",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:135",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:136",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:137",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:138",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:139",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:140",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:141",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:142",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:143",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:144",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:145",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:146",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:147",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:148",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:149",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:150",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:151",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:152",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:153",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:154",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:155",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:156",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:157",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:158",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:159",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:160",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:161",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:162",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:163",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:164",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:165",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:166",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:167",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:168",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:169",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:170",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:171",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:172",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:173",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:174",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:175",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:176",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:177",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:178",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:179",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:180",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:181",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:182",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:183",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:184",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:185",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:186",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:187",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:188",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:189",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:190",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:191",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:71",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:72",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
       "type": "DEPENDS_ON"
     },
@@ -885,6 +1911,72 @@
     {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
       "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:130",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:136",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:145",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:146",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:239",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:240",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:241",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:242",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:243",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:244",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:245",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
       "type": "DEPENDS_ON"
     },
@@ -893,6 +1985,96 @@
       "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
       "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:205",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:206",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:207",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:208",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:209",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:210",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:211",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:212",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:213",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:214",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:215",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:216",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:75",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:95",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:96",
+      "type": "CHANGES"
     },
     {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
@@ -947,6 +2129,42 @@
       "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:65",
       "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:130",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:136",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:234",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:235",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:236",
+      "type": "CHANGES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:237",
+      "type": "CHANGES"
     },
     {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
@@ -1075,6 +2293,78 @@
       "type": "DEPENDS_ON"
     },
     {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:67",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "type": "WORKING_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:67",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
+      "type": "WORKING_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:67",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:14",
+      "type": "WORKING_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:67",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:15",
+      "type": "WORKING_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:67",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
+      "type": "WORKING_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:67",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "type": "WORKING_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:67",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "type": "WORKING_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:67",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
+      "type": "WORKING_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:67",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:56",
+      "type": "WORKING_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:67",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:57",
+      "type": "WORKING_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:67",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:6",
+      "type": "WORKING_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:68",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:1",
+      "type": "COMPLETES"
+    },
+    {
       "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:7",
       "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
@@ -1109,6 +2399,18 @@
       "props": {},
       "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:5",
       "type": "DEPENDS_ON"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:94",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:3",
+      "type": "COMPLETES"
+    },
+    {
+      "from": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:99",
+      "props": {},
+      "to": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
+      "type": "COMPLETES"
     }
   ],
   "nodes": [
@@ -1128,11 +2430,14 @@
       ],
       "props": {
         "acceptance": "`make test` runs backend pytest with `--cov-fail-under=80` and frontend vitest with an 80 percent component and hook threshold, and is green in CI; migrations and generated files are excluded from coverage.",
+        "branch": "task-1",
+        "claimed_by": "GVR2007",
         "description": "Monorepo layout with a FastAPI backend package, a React + TypeScript Vite frontend, a top-level `make test` that runs both suites and their coverage gates, and a CI workflow that runs it.",
         "id": 1,
-        "status": "None",
+        "lock": "a5faee78-ae89-432a-8b9c-2fe314095566",
+        "status": "Done",
         "title": "Repo skeleton and test command",
-        "updated_at": "2026-12-31T07:45:59.94Z"
+        "updated_at": "2027-01-01T05:22:19.213Z"
       }
     },
     {
@@ -1150,6 +2455,96 @@
       }
     },
     {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:100",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/alembic.ini"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:101",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/db/__init__.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:102",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/db/base.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:103",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/db/engine.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:104",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/db/enums.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:105",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/db/models/__init__.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:106",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/db/models/ai.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:107",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/db/models/experiment.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:108",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/db/models/lease.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:109",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/db/models/ledger.py"
+      }
+    },
+    {
       "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:11",
       "labels": [
         "Task"
@@ -1164,6 +2559,96 @@
       }
     },
     {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:110",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/db/models/policy.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:111",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/db/models/run.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:112",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/db/models/safety.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:113",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/db/models/telemetry.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:114",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/migrations/env.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:115",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/migrations/script.py.mako"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:116",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/migrations/versions/0001_core_schema.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:117",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/migrations/versions/0002_safety_event_append_only.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:118",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/safety/__init__.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:119",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/safety/events.py"
+      }
+    },
+    {
       "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:12",
       "labels": [
         "Feature"
@@ -1173,17 +2658,201 @@
       }
     },
     {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:120",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/project_paths.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:121",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/sample_rows.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:122",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_db_engine.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:123",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_migrations.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:124",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_model_round_trip.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:125",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_policy_snapshot.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:126",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_safety_events.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:127",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_schema_invariants.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:128",
+      "labels": [
+        "PR"
+      ],
+      "props": {
+        "number": 17,
+        "url": "https://github.com/GVR2007/AI-Assisted-Chaos-Engineering-and-Distributed-Reliability-Analysis-Platform/pull/17"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:129",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/.dockerignore"
+      }
+    },
+    {
       "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:13",
       "labels": [
         "Task"
       ],
       "props": {
         "acceptance": "The schema rejects an assertion with no measurable quantity, and each supported assertion type compiles to a predicate exercised by a unit test.",
+        "branch": "task-10",
+        "claimed_by": "GVR2007",
         "description": "Schema for measurable reliability assertions: service availability, error-rate ceiling, latency percentile threshold and recovery-time bound, each compiled to an evaluable predicate over telemetry.",
         "id": 10,
-        "status": "None",
+        "lock": "45927788-9c9c-4504-a060-4ec49a7e1011",
+        "status": "Done",
         "title": "Hypothesis schema and predicates",
-        "updated_at": "2026-12-31T06:57:47.763Z"
+        "updated_at": "2027-01-01T13:00:17.487Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:130",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/.env.example"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:131",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/Dockerfile"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:132",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/README.md"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:133",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/db/01-app-role.sh"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:134",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/db/02-schema.sql"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:135",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/db/03-grants.sh"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:136",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/docker-compose.yml"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:137",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/pyproject.toml"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:138",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/scripts/smoke.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:139",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/__init__.py"
       }
     },
     {
@@ -1193,11 +2862,104 @@
       ],
       "props": {
         "acceptance": "Validation rejects an unknown target, an out-of-range severity and a missing duration, each with a specific reason.",
+        "branch": "task-11",
+        "claimed_by": "GVR2007",
         "description": "Schema for an experiment: target selector, fault action, duration, severity, scope and attached hypotheses, with full validation.",
         "id": 11,
-        "status": "None",
+        "lock": "f564034d-b00d-411f-a2dd-f5d1ab2c5cfe",
+        "status": "In review",
         "title": "Experiment spec schema",
-        "updated_at": "2026-12-31T06:57:47.763Z"
+        "updated_at": "2027-01-01T14:15:29.196Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:140",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/clients/__init__.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:141",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/clients/http.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:142",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/clients/postgres.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:143",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/clients/redis_cache.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:144",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/clients/redis_stream.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:145",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/config.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:146",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/entrypoint.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:147",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/errors.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:148",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/execute.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:149",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/lazy_pool.py"
       }
     },
     {
@@ -1207,11 +2969,104 @@
       ],
       "props": {
         "acceptance": "Registry lookup rejects an action outside the catalog and a parameter outside its declared bounds, and a test asserts every severity level resolves to the documented parameter for each adapter including both CPU and memory contention.",
+        "branch": "task-12",
+        "claimed_by": "GVR2007",
         "description": "Declarative catalog of permitted fault actions with per-parameter bounds and types, plus the documented severity-to-parameter mapping for every adapter; the only source of actions the system will ever execute. Severity 1 to 5 maps to: network latency 50/150/300/1000/3000ms; connection interruption 1/5/20/50/100 percent of connections aborted; temporary unavailability 25/50/100 percent pause duty cycle at levels 1 to 3; service termination SIGTERM with restart intact at 3 and SIGKILL with restart suspended at 5, unavailable below 3; CPU contention quota remaining 75/50/25/10/5 percent; memory contention limit remaining 75/50/25/10/5 percent of the original limit.",
         "id": 12,
-        "status": "None",
+        "lock": "77150373-3bc8-4c74-a1c5-8690a912f46b",
+        "status": "Done",
         "title": "Fault action allowlist registry",
-        "updated_at": "2026-12-31T10:37:17.41Z"
+        "updated_at": "2027-01-01T13:00:45.138Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:150",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/metrics.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:151",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/otel_logging.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:152",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/policies.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:153",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/services/__init__.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:154",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/services/common.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:155",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/services/gateway.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:156",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/services/inventory.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:157",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/services/orders.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:158",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/services/payments.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:159",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/telemetry.py"
       }
     },
     {
@@ -1224,17 +3079,200 @@
       }
     },
     {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:160",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/wiring.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:161",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/compose_support.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:162",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/conftest.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:163",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/fakes.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:164",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_characterization_demo.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:165",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_common.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:166",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_compose.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:167",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_compose_exposure.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:168",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_compose_separation.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:169",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_config.py"
+      }
+    },
+    {
       "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:17",
       "labels": [
         "Task"
       ],
       "props": {
         "acceptance": "An integration test terminates and restores a demo container and the service's health endpoint returns to healthy; the adapter refuses a platform container and any target off the allowlist; and a test asserts the backend has no Docker socket mounted.",
+        "branch": "task-13",
+        "claimed_by": "GVR2007",
         "description": "Fault adapter interface plus a Docker adapter implementing service termination and temporary unavailability, each with an explicit restore operation. The backend never mounts the Docker socket: all Docker access goes through the socket proxy built in task 44. The adapter accepts only targets on the demo-app allowlist and can never target a platform container.",
         "id": 13,
-        "status": "None",
+        "lock": "12859066-4eca-4d61-9373-85e105b29550",
+        "status": "In review",
         "title": "Adapter interface and Docker adapter",
-        "updated_at": "2026-12-31T10:37:16.369Z"
+        "updated_at": "2027-01-01T14:15:29.504Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:170",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_docs_conformance.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:171",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_entrypoint.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:172",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_execute.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:173",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_gateway.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:174",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_http_client.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:175",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_idempotency.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:176",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_inventory.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:177",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_lazy_pool.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:178",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_orders.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:179",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_otel_logging.py"
       }
     },
     {
@@ -1252,6 +3290,96 @@
       }
     },
     {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:180",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_payment_group_recovery.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:181",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_payment_outbox.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:182",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_payment_redelivery.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:183",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_payments.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:184",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_policies.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:185",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_pool_protocol.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:186",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_postgres.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:187",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_sku_validation.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:188",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_smoke_script.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:189",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_telemetry.py"
+      }
+    },
+    {
       "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:19",
       "labels": [
         "Task"
@@ -1266,17 +3394,112 @@
       }
     },
     {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:190",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_telemetry_visibility.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:191",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_trace_propagation.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:192",
+      "labels": [
+        "PR"
+      ],
+      "props": {
+        "number": 19,
+        "url": "https://github.com/GVR2007/AI-Assisted-Chaos-Engineering-and-Distributed-Reliability-Analysis-Platform/pull/19"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:193",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/hypothesis/__init__.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:194",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/hypothesis/predicates.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:195",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/hypothesis/schema.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:196",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_hypothesis_predicates.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:197",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_hypothesis_schema.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:198",
+      "labels": [
+        "PR"
+      ],
+      "props": {
+        "number": 20,
+        "url": "https://github.com/GVR2007/AI-Assisted-Chaos-Engineering-and-Distributed-Reliability-Analysis-Platform/pull/20"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:199",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/faults/__init__.py"
+      }
+    },
+    {
       "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:2",
       "labels": [
         "Task"
       ],
       "props": {
         "acceptance": "Migrations apply and roll back cleanly against a test database, a round-trip test persists and reloads one row of every model, and the safety-event append API records an actor on every entry.",
+        "branch": "task-2",
+        "claimed_by": "GVR2007",
         "description": "SQLAlchemy models and Alembic migrations for experiment, run, stage, hypothesis, fault, injection ledger, safety event, telemetry reference, target lease, policy snapshot and AI audit record, on Postgres. Owns the single safety-event model and its append API, with an actor field; tasks 19 and 44 are its only writers.",
         "id": 2,
-        "status": "None",
+        "lock": "0526b0f6-f141-4de3-9120-af48d78a0ffa",
+        "status": "Done",
         "title": "Core schema and migrations",
-        "updated_at": "2026-12-31T10:37:16.137Z"
+        "updated_at": "2027-01-01T07:02:21.737Z"
       }
     },
     {
@@ -1294,12 +3517,194 @@
       }
     },
     {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:200",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/faults/catalog.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:201",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/faults/registry.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:202",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_fault_catalog.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:203",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_fault_registry.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:204",
+      "labels": [
+        "PR"
+      ],
+      "props": {
+        "number": 21,
+        "url": "https://github.com/GVR2007/AI-Assisted-Chaos-Engineering-and-Distributed-Reliability-Analysis-Platform/pull/21"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:205",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/control/__init__.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:206",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/control/audit.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:207",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/control/auth.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:208",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/control/docker_proxy.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:209",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/control/rate_limit.py"
+      }
+    },
+    {
       "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:21",
       "labels": [
         "Feature"
       ],
       "props": {
         "name": "Safety policy engine"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:210",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/control/routes.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:211",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/control_support.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:212",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_control_audit.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:213",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_control_auth.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:214",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_control_rate_limit.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:215",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_control_wiring.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:216",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_docker_proxy.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:217",
+      "labels": [
+        "PR"
+      ],
+      "props": {
+        "number": 23,
+        "url": "https://github.com/GVR2007/AI-Assisted-Chaos-Engineering-and-Distributed-Reliability-Analysis-Platform/pull/23"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:218",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/experiment/__init__.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:219",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/experiment/spec.py"
       }
     },
     {
@@ -1317,6 +3722,97 @@
       }
     },
     {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:220",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/targets.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:221",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_experiment_spec.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:222",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_targets.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:223",
+      "labels": [
+        "PR"
+      ],
+      "props": {
+        "number": 24,
+        "url": "https://github.com/GVR2007/AI-Assisted-Chaos-Engineering-and-Distributed-Reliability-Analysis-Platform/pull/24"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:224",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/adapters/__init__.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:225",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/adapters/base.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:226",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/adapters/docker.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:227",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/adapters/socket_transport.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:228",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/docker_fakes.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:229",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_docker_adapter.py"
+      }
+    },
+    {
       "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:23",
       "labels": [
         "Task"
@@ -1331,6 +3827,98 @@
       }
     },
     {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:230",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_docker_adapter_integration.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:231",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_no_socket_mount.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:232",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_socket_transport.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:233",
+      "labels": [
+        "PR"
+      ],
+      "props": {
+        "number": 25,
+        "url": "https://github.com/GVR2007/AI-Assisted-Chaos-Engineering-and-Distributed-Reliability-Analysis-Platform/pull/25"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:234",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/observability/collector.yaml"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:235",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/observability/prometheus.yml"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:236",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_observability_config.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:237",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_observability_integration.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:238",
+      "labels": [
+        "PR"
+      ],
+      "props": {
+        "number": 26,
+        "url": "https://github.com/GVR2007/AI-Assisted-Chaos-Engineering-and-Distributed-Reliability-Analysis-Platform/pull/26"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:239",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/traffic/__init__.py"
+      }
+    },
+    {
       "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:24",
       "labels": [
         "Task"
@@ -1342,6 +3930,60 @@
         "status": "None",
         "title": "Emergency stop and safety log",
         "updated_at": "2026-12-31T07:46:02.03Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:240",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/traffic/driver.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:241",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/traffic/profiles.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:242",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/src/demo_app/traffic/service.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:243",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_traffic_driver.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:244",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_traffic_end_to_end.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:245",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "demo/tests/test_traffic_profiles.py"
       }
     },
     {
@@ -1411,11 +4053,14 @@
       ],
       "props": {
         "acceptance": "The app refuses to boot when a required variable is missing and a test asserts the named-variable error message.",
+        "branch": "task-3",
+        "claimed_by": "GVR2007",
         "description": "Typed application settings loaded from environment with fail-fast validation at startup; no secret is ever hardcoded or logged.",
         "id": 3,
-        "status": "None",
+        "lock": "55e5aadf-990b-4522-b160-0a598323ab7b",
+        "status": "Done",
         "title": "Settings and secret validation",
-        "updated_at": "2026-12-31T06:57:47.763Z"
+        "updated_at": "2027-01-01T06:50:24.489Z"
       }
     },
     {
@@ -1689,11 +4334,14 @@
       ],
       "props": {
         "acceptance": "`docker compose up` serves a request that traverses at least three services and one dependency, emitted as a single trace; the platform and demo-app Postgres containers are distinct with distinct credentials; and a test asserts each hop's configured timeout, retry and fallback behaviour.",
+        "branch": "task-4",
+        "claimed_by": "GVR2007",
         "description": "Docker Compose demo system: gateway, orders, inventory and payments services plus a demo-app Postgres and Redis, each instrumented with the OpenTelemetry SDK for traces, metrics and logs. The demo-app Postgres is a separate container with separate credentials from the platform's own Postgres. Resilience behaviour is fixed per hop: gateway to orders 2s timeout, 1 retry at 200ms backoff, no fallback, concurrency limit 50; orders to Postgres 5s timeout, no retry, no fallback, 503 on failure; orders to payments asynchronous over Redis Streams; inventory to Redis 500ms timeout falling back to a Postgres read.",
         "id": 4,
-        "status": "None",
+        "lock": "edd379e9-bea3-4c77-a9aa-2249c60fc2bb",
+        "status": "Done",
         "title": "Demo distributed app",
-        "updated_at": "2026-12-31T07:46:00.161Z"
+        "updated_at": "2027-01-01T12:58:12.424Z"
       }
     },
     {
@@ -1782,11 +4430,14 @@
       ],
       "props": {
         "acceptance": "A named profile sustains a measurable request rate through the gateway for the duration of a stage, the profile-control API switches profiles on request, and the resulting evaluation windows contain at least 100 requests.",
+        "branch": "task-43",
+        "claimed_by": "GVR2007",
         "description": "Compose-resident load generator with named steady, burst and idle profiles, driven against the demo app, exposing a profile-control API so the orchestrator can select a profile per stage. The generator does not drive stage boundaries itself.",
         "id": 43,
-        "status": "None",
+        "lock": "2d4fe30e-bf4f-4f02-8535-a1d85ceb42c8",
+        "status": "In review",
         "title": "Traffic driver",
-        "updated_at": "2026-12-31T10:33:31.309Z"
+        "updated_at": "2027-01-01T14:15:30.205Z"
       }
     },
     {
@@ -1796,11 +4447,14 @@
       ],
       "props": {
         "acceptance": "An unauthenticated state-changing request is refused including emergency stop, a viewer token cannot inject a fault, rate limits are enforced per endpoint, the proxy rejects create and exec, and each accepted control action appears in the safety-event log with its actor.",
+        "branch": "task-44",
+        "claimed_by": "GVR2007",
         "description": "API bound to localhost by default with a token required on every state-changing endpoint including emergency stop; operator and viewer roles; per-endpoint rate limits, tightest on injection and emergency stop; a Docker socket proxy exposing only the operations the fault adapters need, with container create and exec blocked. Writes every control action to the safety-event log from task 2 with its actor.",
         "id": 44,
-        "status": "None",
+        "lock": "41925b3b-d3f8-40a8-8280-2fada3995112",
+        "status": "Done",
         "title": "Control-plane auth, authz and socket proxy",
-        "updated_at": "2026-12-31T10:37:16.598Z"
+        "updated_at": "2027-01-01T13:01:34.342Z"
       }
     },
     {
@@ -1838,11 +4492,14 @@
       ],
       "props": {
         "acceptance": "For one demo request a metric is retrievable through the Prometheus HTTP query API, and a configuration test asserts the 5s scrape, export and batch intervals and the 30 day retention.",
+        "branch": "task-5",
+        "claimed_by": "GVR2007",
         "description": "OpenTelemetry Collector and Prometheus in compose, with receiver, scrape and export configuration wired to the demo app. Scrape interval 5s, SDK export interval 5s, Collector batch timeout 5s, Prometheus retention 30 days. Tempo and Loki arrive in task 47.",
         "id": 5,
-        "status": "None",
+        "lock": "b4f28790-6c8f-4876-8c75-e796c91e8e98",
+        "status": "In review",
         "title": "Observability stack: Collector and Prometheus",
-        "updated_at": "2026-12-31T10:37:17.873Z"
+        "updated_at": "2027-01-01T14:15:29.915Z"
       }
     },
     {
@@ -1944,6 +4601,34 @@
       }
     },
     {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:67",
+      "labels": [
+        "Person"
+      ],
+      "props": {
+        "login": "GVR2007"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:68",
+      "labels": [
+        "PR"
+      ],
+      "props": {
+        "number": 2,
+        "url": "https://github.com/GVR2007/AI-Assisted-Chaos-Engineering-and-Distributed-Reliability-Analysis-Platform/pull/2"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:69",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": ".github/workflows/ci.yml"
+      }
+    },
+    {
       "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:7",
       "labels": [
         "Task"
@@ -1958,12 +4643,192 @@
       }
     },
     {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:70",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": ".gitignore"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:71",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "Makefile"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:72",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "README.md"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:73",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/pyproject.toml"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:74",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/__init__.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:75",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/app.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:76",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/migrations/.gitkeep"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:77",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_app.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:78",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_coverage_config.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:79",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/index.html"
+      }
+    },
+    {
       "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:8",
       "labels": [
         "Feature"
       ],
       "props": {
         "name": "Topology and dependency analysis"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:80",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/package-lock.json"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:81",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/package.json"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:82",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/src/App.test.tsx"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:83",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/src/App.tsx"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:84",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/src/components/StatusBadge.test.tsx"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:85",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/src/components/StatusBadge.tsx"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:86",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/src/hooks/useServiceIdentity.test.ts"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:87",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/src/hooks/useServiceIdentity.ts"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:88",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/src/main.tsx"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:89",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/src/test/setup.ts"
       }
     },
     {
@@ -1978,6 +4843,98 @@
         "status": "None",
         "title": "Static topology ingestion",
         "updated_at": "2026-12-31T06:57:47.763Z"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:90",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/src/vite-env.d.ts"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:91",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/tsconfig.json"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:92",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/vite.config.ts"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:93",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "frontend/vitest.config.ts"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:94",
+      "labels": [
+        "PR"
+      ],
+      "props": {
+        "number": 3,
+        "url": "https://github.com/GVR2007/AI-Assisted-Chaos-Engineering-and-Distributed-Reliability-Analysis-Platform/pull/3"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:95",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/.env.example"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:96",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/src/chaos_platform/settings.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:97",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/conftest.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:98",
+      "labels": [
+        "File"
+      ],
+      "props": {
+        "path": "backend/tests/test_settings.py"
+      }
+    },
+    {
+      "id": "4:2995ecb6-9a4f-4ce9-92ad-45f4e655cc94:99",
+      "labels": [
+        "PR"
+      ],
+      "props": {
+        "number": 4,
+        "url": "https://github.com/GVR2007/AI-Assisted-Chaos-Engineering-and-Distributed-Reliability-Analysis-Platform/pull/4"
       }
     }
   ]
