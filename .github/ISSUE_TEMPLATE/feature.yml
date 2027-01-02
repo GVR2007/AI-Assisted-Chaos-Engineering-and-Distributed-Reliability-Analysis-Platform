@@ -1,0 +1,12 @@
+name: Feature
+description: A group of tasks delivering one capability.
+title: "Feature: "
+labels: ["feature"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What this feature delivers, in a sentence or two.
+    validations:
+      required: true

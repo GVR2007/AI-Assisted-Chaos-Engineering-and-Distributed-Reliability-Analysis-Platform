@@ -1,0 +1,55 @@
+# Regenerate knowledge/ from the issues and commit it when it changed.
+#
+# The bundle is a mirror, so it is always safe to rebuild: nothing reads it
+# back. The concurrency group exists because two issue events arriving
+# together would otherwise race each other's commit.
+name: OKF export
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened, deleted, labeled, unlabeled,
+            assigned, unassigned]
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: okf-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install --quiet pyyaml
+
+      - name: Render and validate the bundle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 scripts/okf_export.py --repo "$GITHUB_REPOSITORY" --out knowledge
+          python3 scripts/okf_validate.py knowledge --strict
+
+      - name: Commit it if it moved
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add knowledge
+          git diff --cached --quiet && { echo "bundle unchanged"; exit 0; }
+          git commit -m "chore: regenerate the OKF bundle"
+          git push

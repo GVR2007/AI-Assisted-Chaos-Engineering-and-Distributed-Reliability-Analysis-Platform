@@ -1,26 +1,53 @@
+# A merged pull request finishes its tasks; a closed one blocks them.
+#
+# This is the only thing that writes status:done, which is why nobody sets it
+# by hand: a task is done when its code is on the default branch, not when
+# someone believes it is.
 name: Task status
+
 on:
   pull_request:
     types: [closed]
+
 permissions:
   contents: read
+  issues: write
+  pull-requests: read
+
 jobs:
   update:
     runs-on: ubuntu-latest
-    env:
-      NEO4J_QUERY_URL: ${{ secrets.NEO4J_QUERY_URL }}
-      NEO4J_USERNAME: ${{ secrets.NEO4J_USERNAME }}
-      NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
-      PR: ${{ github.event.pull_request.number }}
-      STATUS: ${{ github.event.pull_request.merged && 'Done' || 'Blocked' }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
-      - run: |
-          python3 scripts/graph.py query '
-            MATCH (:PR {number: $pr})-[:COMPLETES]->(t:Task {status: "In review"})
-            SET t.status = $status, t.updated_at = toString(datetime()),
-                t.note = CASE $status WHEN "Done" THEN null ELSE "PR closed without merging" END
-            RETURN t.id AS id, t.status AS status
-          ' "{\"pr\": $PR, \"status\": \"$STATUS\"}"
+
+      - name: Move every linked task
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          MERGED: ${{ github.event.pull_request.merged }}
+        run: |
+          set -euo pipefail
+          tasks=$(gh pr view "$PR" --json closingIssuesReferences \
+            --jq '.closingIssuesReferences[].number')
+          if [ -z "$tasks" ]; then
+            echo "pull request #$PR closes no issue; nothing to do"
+            exit 0
+          fi
+          for issue in $tasks; do
+            # Only issues the pipeline owns. A pull request may well close an
+            # ordinary bug report, and that must not be relabelled.
+            is_task=$(gh issue view "$issue" --json labels \
+              --jq '[.labels[].name] | index("task") != null')
+            if [ "$is_task" != "true" ]; then
+              echo "#$issue is not a task; left alone"
+              continue
+            fi
+            if [ "$MERGED" = "true" ]; then
+              ./scripts/set_status.sh "$issue" done
+            else
+              ./scripts/set_status.sh "$issue" blocked \
+                "pull request #$PR was closed without merging"
+            fi
+          done
