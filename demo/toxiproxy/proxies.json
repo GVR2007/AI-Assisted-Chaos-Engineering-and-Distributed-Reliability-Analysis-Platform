@@ -1,0 +1,50 @@
+[
+  {
+    "name": "gateway-to-orders",
+    "listen": "0.0.0.0:21001",
+    "upstream": "orders:8000",
+    "enabled": true
+  },
+  {
+    "name": "orders-to-inventory",
+    "listen": "0.0.0.0:21002",
+    "upstream": "inventory:8000",
+    "enabled": true
+  },
+  {
+    "name": "orders-to-postgres",
+    "listen": "0.0.0.0:21003",
+    "upstream": "demo-postgres:5432",
+    "enabled": true
+  },
+  {
+    "name": "orders-to-payments",
+    "listen": "0.0.0.0:21004",
+    "upstream": "demo-redis:6379",
+    "enabled": true
+  },
+  {
+    "name": "inventory-to-redis",
+    "listen": "0.0.0.0:21005",
+    "upstream": "demo-redis:6379",
+    "enabled": true
+  },
+  {
+    "name": "inventory-to-postgres",
+    "listen": "0.0.0.0:21006",
+    "upstream": "demo-postgres:5432",
+    "enabled": true
+  },
+  {
+    "name": "payments-to-postgres",
+    "listen": "0.0.0.0:21007",
+    "upstream": "demo-postgres:5432",
+    "enabled": true
+  },
+  {
+    "name": "payments-to-redis",
+    "listen": "0.0.0.0:21008",
+    "upstream": "demo-redis:6379",
+    "enabled": true
+  }
+]

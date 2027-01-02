@@ -14,8 +14,10 @@ from fastapi import FastAPI
 
 from . import wiring
 from .config import ServiceSettings, load_settings, required
+from .peer_attribution import make_redis_request_hook
 from .services import gateway, inventory, orders, payments
 from .telemetry import configure_telemetry
+from .topology import proxy_endpoints
 
 Builder = Callable[[ServiceSettings], FastAPI]
 
@@ -50,6 +52,10 @@ def install_client_instrumentors() -> None:
     Installed whether or not anything is exporting: propagation is what makes
     one request one trace, and it has to hold before task 5's Collector
     exists. Calling it twice is a no-op the instrumentors handle themselves.
+
+    Redis is given a request hook because it sets its peer attributes after
+    the span has started, where ``PeerAttributionProcessor`` can no longer
+    reach them. See :mod:`demo_app.peer_attribution`.
     """
     from opentelemetry.instrumentation.asyncpg import AsyncPGInstrumentor
     from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
@@ -57,7 +63,9 @@ def install_client_instrumentors() -> None:
 
     HTTPXClientInstrumentor().instrument()
     AsyncPGInstrumentor().instrument()
-    RedisInstrumentor().instrument()
+    RedisInstrumentor().instrument(
+        request_hook=make_redis_request_hook(proxy_endpoints())
+    )
 
 
 def install_server_instrumentor(app: FastAPI) -> None:

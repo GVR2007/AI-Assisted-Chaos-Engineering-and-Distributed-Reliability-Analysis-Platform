@@ -29,6 +29,8 @@ from opentelemetry.trace import Span
 
 from .config import OTLP_ENDPOINT_ENV, TelemetrySettings
 from .otel_logging import OTelLoggingHandler, StderrHandler
+from .peer_attribution import PeerAttributionProcessor
+from .topology import proxy_endpoints
 
 # Named so a reconfiguration replaces it instead of stacking a duplicate.
 CONSOLE_HANDLER_NAME = "demo-console"
@@ -57,6 +59,11 @@ def _resource(settings: TelemetrySettings) -> Resource:
 def _install_tracing(settings: TelemetrySettings, resource: Resource) -> None:
     provider = TracerProvider(resource=resource)
     _providers.append(provider)
+    # Before the exporter, so nothing leaves the process still attributing a
+    # hop to the proxy that carried it. Adding it unconditionally keeps the
+    # proxied and unproxied paths one path: with no proxy configured the
+    # endpoint map is empty and the processor is a no-op.
+    provider.add_span_processor(PeerAttributionProcessor(proxy_endpoints()))
     if settings.otlp_endpoint:
         exporter = OTLPSpanExporter(endpoint=settings.otlp_endpoint + TRACES_PATH)
         provider.add_span_processor(BatchSpanProcessor(exporter))

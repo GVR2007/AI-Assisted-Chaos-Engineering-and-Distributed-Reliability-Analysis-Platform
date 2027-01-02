@@ -20,9 +20,11 @@ x-otlp: &otlp
   # fallback, publish-failure and consumer warnings rather than nothing.
   DEMO_LOG_LEVEL: ${DEMO_LOG_LEVEL:-INFO}
 
+# Credentials only. Where a dependency is reached is per-caller now: every
+# hop goes through a proxy of its own, so orders and inventory dial different
+# ports to arrive at the same Redis. See demo/src/demo_app/topology.py, which
+# is the source the proxy list and these ports are both checked against.
 x-demo-postgres: &demo-postgres
-  DEMO_POSTGRES_HOST: demo-postgres
-  DEMO_POSTGRES_PORT: "5432"
   DEMO_POSTGRES_DB: ${DEMO_POSTGRES_DB:-demo_app}
   # The least-privilege role db/01-app-role.sh creates, never the bootstrap
   # superuser the image starts with.
@@ -30,9 +32,13 @@ x-demo-postgres: &demo-postgres
   DEMO_POSTGRES_PASSWORD: ${DEMO_APP_DB_PASSWORD:-demo_app_local_placeholder}
 
 x-demo-redis: &demo-redis
-  DEMO_REDIS_HOST: demo-redis
-  DEMO_REDIS_PORT: "6379"
   DEMO_REDIS_PASSWORD: ${DEMO_REDIS_PASSWORD:-demo_redis_local_placeholder}
+
+# Tells a service which host its proxies are on, so it can attribute a span
+# to the peer behind one instead of to the proxy. Empty disables both the
+# rewriting and, with the per-service ports below, the proxies themselves.
+x-toxiproxy: &toxiproxy-host
+  DEMO_TOXIPROXY_HOST: ${DEMO_TOXIPROXY_HOST:-toxiproxy}
 
 x-service: &service
   build:
@@ -109,26 +115,62 @@ services:
       timeout: 3s
       retries: 10
 
+  # One proxy per edge, seeded from a committed file so what the container is
+  # handed is reviewable in a diff. No toxic is configured at rest: until an
+  # experiment adds one through the API below, every proxy is a plain pipe
+  # and the demo behaves exactly as it did before it existed.
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    container_name: chaos-demo-toxiproxy
+    command:
+      - -host=0.0.0.0
+      - -config=/etc/toxiproxy/proxies.json
+    volumes:
+      - ./toxiproxy/proxies.json:/etc/toxiproxy/proxies.json:ro
+    ports:
+      # The control API, which the chaos platform drives. The proxy listeners
+      # themselves are container-internal and never published.
+      - "${DEMO_BIND_ADDRESS:-127.0.0.1}:${DEMO_TOXIPROXY_API_PORT:-18474}:8474"
+    networks: [demo]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/toxiproxy-cli", "list"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   gateway:
     <<: *service
     container_name: chaos-demo-gateway
     environment:
-      <<: *otlp
+      <<: [*otlp, *toxiproxy-host]
       DEMO_SERVICE: gateway
-      DEMO_ORDERS_URL: http://orders:8000
+      # gateway-to-orders
+      DEMO_ORDERS_URL: http://toxiproxy:21001
     ports:
       - "${DEMO_BIND_ADDRESS:-127.0.0.1}:${DEMO_GATEWAY_PORT:-18080}:8000"
     depends_on:
       orders:
         condition: service_started
+      toxiproxy:
+        condition: service_healthy
 
   orders:
     <<: *service
     container_name: chaos-demo-orders
     environment:
-      <<: [*otlp, *demo-postgres, *demo-redis]
+      <<: [*otlp, *demo-postgres, *demo-redis, *toxiproxy-host]
       DEMO_SERVICE: orders
-      DEMO_INVENTORY_URL: http://inventory:8000
+      # orders-to-inventory
+      DEMO_INVENTORY_URL: http://toxiproxy:21002
+      # orders-to-postgres
+      DEMO_POSTGRES_HOST: toxiproxy
+      DEMO_POSTGRES_PORT: "21003"
+      # orders-to-payments: the publish side of the asynchronous hop, which
+      # is a separate proxy from inventory's cache reads so one can be
+      # faulted without the other.
+      DEMO_REDIS_HOST: toxiproxy
+      DEMO_REDIS_PORT: "21004"
     ports:
       - "${DEMO_BIND_ADDRESS:-127.0.0.1}:${DEMO_ORDERS_PORT:-18081}:8000"
     depends_on:
@@ -138,13 +180,21 @@ services:
         condition: service_healthy
       inventory:
         condition: service_started
+      toxiproxy:
+        condition: service_healthy
 
   inventory:
     <<: *service
     container_name: chaos-demo-inventory
     environment:
-      <<: [*otlp, *demo-postgres, *demo-redis]
+      <<: [*otlp, *demo-postgres, *demo-redis, *toxiproxy-host]
       DEMO_SERVICE: inventory
+      # inventory-to-redis
+      DEMO_REDIS_HOST: toxiproxy
+      DEMO_REDIS_PORT: "21005"
+      # inventory-to-postgres, the fallback read
+      DEMO_POSTGRES_HOST: toxiproxy
+      DEMO_POSTGRES_PORT: "21006"
     ports:
       - "${DEMO_BIND_ADDRESS:-127.0.0.1}:${DEMO_INVENTORY_PORT:-18082}:8000"
     depends_on:
@@ -152,19 +202,31 @@ services:
         condition: service_healthy
       demo-redis:
         condition: service_healthy
+      toxiproxy:
+        condition: service_healthy
 
   payments:
     <<: *service
     container_name: chaos-demo-payments
     environment:
-      <<: [*otlp, *demo-postgres, *demo-redis]
+      <<: [*otlp, *demo-postgres, *demo-redis, *toxiproxy-host]
       DEMO_SERVICE: payments
+      # payments-to-postgres
+      DEMO_POSTGRES_HOST: toxiproxy
+      DEMO_POSTGRES_PORT: "21007"
+      # payments-to-redis: the consumer's own read of the stream. Section 7
+      # gives it no policy, but it is a hop, and faulting it is how consumer
+      # lag is produced rather than simulated.
+      DEMO_REDIS_HOST: toxiproxy
+      DEMO_REDIS_PORT: "21008"
     ports:
       - "${DEMO_BIND_ADDRESS:-127.0.0.1}:${DEMO_PAYMENTS_PORT:-18083}:8000"
     depends_on:
       demo-postgres:
         condition: service_healthy
       demo-redis:
+        condition: service_healthy
+      toxiproxy:
         condition: service_healthy
 
 networks:
