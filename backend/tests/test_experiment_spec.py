@@ -67,7 +67,23 @@ def test_an_unknown_target_is_rejected(target: str) -> None:
     with pytest.raises(ValidationError) as caught:
         _spec(target=target)
 
-    assert "target" in str(caught.value).lower()
+    # Not `"target" in str(caught.value)`: pydantic echoes input_value, which
+    # always contains the word, so that assertion held for a severity
+    # refusal too and passed with the reason replaced by "invalid
+    # experiment". Assert where the error points instead.
+    reasons = [
+        error["msg"]
+        for error in caught.value.errors()
+        if error["loc"] in ((), ("target",))
+    ]
+    assert reasons, caught.value.errors()
+    # An empty target is refused by the field's own min_length before the
+    # allowlist is consulted, so its reason is a length one. Either way the
+    # error points at the target rather than merely mentioning the word.
+    assert all(
+        "demo-app" in reason or "at least" in reason or "needs a target" in reason
+        for reason in reasons
+    ), reasons
 
 
 def test_the_unknown_target_refusal_lists_the_allowlist() -> None:
@@ -292,3 +308,31 @@ def test_an_accepted_experiment_is_immutable() -> None:
 
     with pytest.raises(ValidationError):
         spec.severity = 5  # type: ignore[misc]
+
+
+def test_the_stored_target_is_the_one_that_was_validated() -> None:
+    """A padded target used to be accepted and then frozen with its padding.
+
+    `require_demo_container` strips and returns the clean name; the
+    validator discarded the return value. So `spec.target` kept whitespace
+    that is on no allowlist, no Docker or compose lookup would match it,
+    and a later per-target lease keyed on the raw string would treat it as
+    a different container.
+    """
+    # Act
+    spec = _spec(target="  chaos-demo-orders  ")
+
+    # Assert
+    assert spec.target == "chaos-demo-orders"
+
+
+def test_a_padded_target_still_matches_its_hypothesis() -> None:
+    """The second half of the same bug, which made a correct spec fail.
+
+    HypothesisSpec strips target_service and the experiment did not, so a
+    hypothesis naming the same container was rejected for naming a
+    different one.
+    """
+    # Act / Assert: no refusal, because both sides are now canonical.
+    spec = _spec(target="  chaos-demo-orders  ")
+    assert spec.hypotheses[0].target_service in (None, spec.target)

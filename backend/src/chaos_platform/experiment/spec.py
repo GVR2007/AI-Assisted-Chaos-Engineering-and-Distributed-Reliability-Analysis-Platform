@@ -25,6 +25,7 @@ from typing import Final
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from ..db.enums import FaultKind
+from ..db.models.experiment import MIN_STAGE_SECONDS
 from ..faults import (
     MAXIMUM_SEVERITY,
     MINIMUM_SEVERITY,
@@ -45,7 +46,13 @@ DESCRIPTION_MAX_LENGTH: Final = 2000
 #: Design section 8: "No stage may be shorter than 60s", and the fault stage's
 #: minimum is 120s. A fault shorter than the stage that contains it cannot be
 #: measured against a 30s settle delay plus a scrape interval.
-MINIMUM_DURATION_SECONDS: Final = 60
+#:
+#: Imported, not redeclared. The database already enforces this as a CHECK
+#: built from MIN_STAGE_SECONDS, and a second copy here is the shape of
+#: issue #18 in a new field: two modules owning one number, each citing the
+#: same design section, until one is raised and the spec starts accepting
+#: durations the database refuses.
+MINIMUM_DURATION_SECONDS: Final = MIN_STAGE_SECONDS
 #: An upper bound so a unit mistake -- milliseconds passed as seconds -- is
 #: refused rather than scheduling a fault for eleven days.
 MAXIMUM_DURATION_SECONDS: Final = 3600
@@ -115,9 +122,19 @@ class ExperimentSpec(BaseModel):
             else require_demo_service
         )
         try:
-            check(self.target)
+            canonical = check(self.target)
         except TargetError as refusal:
             raise ValueError(str(refusal)) from None
+        # Keep what was validated, not what was typed. `_require` strips and
+        # returns the cleaned name, and throwing that away meant a padded
+        # target was accepted and then frozen with its padding: no Docker or
+        # compose lookup matches "  chaos-demo-orders  ", and a later
+        # per-target lease keyed on the raw string would treat it as a
+        # different container from the one on the allowlist. It also made a
+        # correct spec fail, because HypothesisSpec strips target_service
+        # and this did not, so the two no longer compared equal.
+        if canonical != self.target:
+            object.__setattr__(self, "target", canonical)
         return self
 
     @model_validator(mode="after")
