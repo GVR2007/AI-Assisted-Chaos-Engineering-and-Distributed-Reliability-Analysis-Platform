@@ -8,8 +8,26 @@ Deterministic fault orchestration and safety enforcement are the core of the
 system. AI assists with experiment proposals and evidence-grounded analysis
 only, and never generates code or executes commands against infrastructure.
 
-Work is tracked as a task graph in Neo4j. See
-`.claude/skills/graph-task-pipeline/SKILL.md`.
+Work is tracked as a task graph in **GitHub issues**: an issue labelled
+`task` carries exactly one `status:*` label, its dependencies are issue
+relationships, and a pull request saying `Closes #<id>` is what finishes it.
+See `.claude/skills/graph-task-pipeline-okf/SKILL.md`.
+
+`knowledge/` is a generated, read-only mirror of that graph as an Open
+Knowledge Format v0.3 bundle. Start at [knowledge/index.md](knowledge/index.md).
+Never edit it by hand: `scripts/okf_export.py` rewrites it from the issues on
+every issue event, so a hand edit is overwritten and the issues are always the
+source of truth.
+
+Nothing merges without the **review gate**: `scripts/review_gate.py` settles
+what a machine can settle, review agents judge whether the change is the one
+the task asked for, and the merge happens only on a clean report. See
+`.claude/skills/review-gate/SKILL.md`.
+
+Work was tracked in Neo4j until January 2027, and **task numbers are not issue
+numbers** — task 1 is issue #42, because issues #1–#18 were already bug reports.
+Older commit messages, branch names and the design document all use task
+numbers. See [docs/task-issue-mapping.md](docs/task-issue-mapping.md).
 
 ## Repository layout
 

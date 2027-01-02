@@ -1,0 +1,35 @@
+name: Task
+description: One unit of work, sized to a single reviewable pull request.
+title: "Task: "
+labels: ["task", "status:none"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The three headings below are read by `scripts/okf_export.py`.
+        Renaming them empties the exported bundle, so please leave them be.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What this task changes.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance
+      description: One checkable test that says the task is finished.
+    validations:
+      required: true
+  - type: textarea
+    id: depends-on
+    attributes:
+      label: Depends on
+      description: >-
+        The tasks that must be done first, as #123 on their own lines. Also
+        add them with the issue's own Relationships panel, which is what the
+        pipeline reads.
+      placeholder: "#2"
+    validations:
+      required: false

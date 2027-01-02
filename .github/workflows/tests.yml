@@ -1,0 +1,37 @@
+# The pipeline's own scripts have tests, because a silent exporter bug would
+# corrupt the mirror everyone reads.
+name: Pipeline script tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install --quiet pyyaml pytest pytest-cov
+
+      - name: Unit tests with the 80% gate
+        run: |
+          # The modules are imported by name (scripts/tests/conftest.py puts
+          # scripts/ on the path), so coverage has to be asked for by name
+          # too. Given the file paths it measures nothing and reports 0%.
+          python3 -m pytest scripts/tests \
+            --cov=okf_export --cov=okf_validate --cov=review_gate \
+            --cov-report=term-missing --cov-fail-under=80
+
+      - name: The shell scripts at least parse
+        run: |
+          bash -n scripts/set_status.sh
+          bash -n scripts/bootstrap_labels.sh
