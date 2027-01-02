@@ -22,6 +22,8 @@ from compose_support import default_of as _default_of
 from compose_support import host_ports as _host_ports
 from compose_support import variable_of as _variable_of
 
+from demo_app.topology import Protocol, edges_for
+
 DEMO_DIR = Path(__file__).resolve().parents[1]
 COMPOSE_FILE = DEMO_DIR / "docker-compose.yml"
 ENV_EXAMPLE = DEMO_DIR / ".env.example"
@@ -120,9 +122,23 @@ def test_the_demo_credentials_are_local_placeholders_that_no_platform_would_use(
 def test_the_services_reach_the_demo_postgres_and_nothing_else(
     compose: dict[str, Any],
 ) -> None:
+    """Task 6 put a proxy in front of it, so the check follows the edge.
+
+    Each service now dials its own Toxiproxy listener rather than the
+    database directly, and what makes that still the demo-app's Postgres is
+    the upstream the listener forwards to. Asserting the host alone would
+    have started passing for a service wired to the wrong database.
+    """
     for name in DATABASE_SERVICES:
         environment = compose["services"][name]["environment"]
-        assert environment["DEMO_POSTGRES_HOST"] == "demo-postgres"
+        edge = next(
+            edge
+            for edge in edges_for(name)
+            if edge.protocol is Protocol.POSTGRES
+        )
+        assert environment["DEMO_POSTGRES_HOST"] == "toxiproxy"
+        assert int(environment["DEMO_POSTGRES_PORT"]) == edge.listen_port
+        assert edge.upstream_host == "demo-postgres"
         # No un-namespaced credential variable is passed to a demo service.
         assert not [
             key

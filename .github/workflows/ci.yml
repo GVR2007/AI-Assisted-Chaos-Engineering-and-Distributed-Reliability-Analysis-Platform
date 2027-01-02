@@ -65,5 +65,17 @@ jobs:
       - name: Run tests and coverage gates
         run: make test
 
+      # The peer correction reads attribute names that change with the
+      # semantic-convention opt-in. Under `http` the httpx instrumentation
+      # emits network.peer.* as well, which the correction did not handle --
+      # spans came out naming the proxy while the default-mode suite stayed
+      # green. Running the attribution tests under the opt-in is what stops
+      # that returning, since the mode is fixed at import and one process
+      # cannot cover both.
+      - name: Attribution holds under the stable semantic conventions
+        env:
+          OTEL_SEMCONV_STABILITY_OPT_IN: http
+        run: cd demo && .venv/bin/python -m pytest tests/test_peer_attribution.py -q --no-cov
+
       - name: Build the frontend for production
         run: make build

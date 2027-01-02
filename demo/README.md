@@ -11,6 +11,9 @@ client ──► gateway ──► orders ──► inventory ──► demo-red
                           └──► demo-redis (payments stream) ──► payments ──► demo-postgres
 ```
 
+Every arrow between two containers is a Toxiproxy proxy of its own. See
+[The fault data path](#the-fault-data-path).
+
 One `POST /checkout` traverses **gateway, orders and inventory** plus the
 demo-app Redis and Postgres, and is emitted as a **single trace**: HTTP hops
 carry W3C `traceparent` headers via the OpenTelemetry httpx and FastAPI
@@ -75,7 +78,8 @@ make demo-down    # removes the volumes too
 ```
 
 Host ports are in the 18080+ range: gateway 18080, orders 18081, inventory
-18082, payments 18083, Postgres 18432, Redis 18379. Every one of them binds
+18082, payments 18083, Postgres 18432, Redis 18379, Toxiproxy's control API
+18474. Every one of them binds
 `DEMO_BIND_ADDRESS`, which defaults to `127.0.0.1` — Docker publishes below
 ufw, so an unqualified port reaches the LAN and any tailnet whatever the host
 firewall says. Override these and the rest with the variables in
@@ -108,6 +112,72 @@ from the platform's own Postgres, which design section 9 requires and
   it reuse the demo's container, volume, network, port or credentials —
   `tests/test_compose_separation.py` proves each of those checks against a
   crafted violation, so the check holds before any platform stack exists.
+
+## The fault data path
+
+Every hop between two containers runs through a **named Toxiproxy proxy of
+its own**, declared in `src/demo_app/topology.py` and seeded from the
+committed `toxiproxy/proxies.json`. The platform adds a toxic to one proxy to
+fault one edge.
+
+One proxy per edge rather than one per dependency, because `orders` and
+`inventory` both reach the same Redis container and the experiments have to
+tell them apart: slowing the cache read that `inventory` falls back from must
+leave the payment publish alone. The consumer's own read of the stream gets a
+proxy too — section 7 gives it no policy, but faulting it is how consumer lag
+is *produced* rather than simulated.
+
+| Edge | Listener | Upstream |
+| --- | --- | --- |
+| `gateway-to-orders` | 21001 | `orders:8000` |
+| `orders-to-inventory` | 21002 | `inventory:8000` |
+| `orders-to-postgres` | 21003 | `demo-postgres:5432` |
+| `orders-to-payments` | 21004 | `demo-redis:6379` |
+| `inventory-to-redis` | 21005 | `demo-redis:6379` |
+| `inventory-to-postgres` | 21006 | `demo-postgres:5432` |
+| `payments-to-postgres` | 21007 | `demo-postgres:5432` |
+| `payments-to-redis` | 21008 | `demo-redis:6379` |
+
+The listeners are container-internal; only the control API is published, on
+loopback. **No toxic is configured at rest**, so bringing the stack up does
+not change how the demo behaves — a proxy is a plain pipe until an experiment
+adds something to it.
+
+Regenerate the seed file after changing an edge:
+
+```bash
+python scripts/render_toxiproxy_config.py            # rewrite it
+python scripts/render_toxiproxy_config.py --check    # what the suite asserts
+```
+
+### Why a proxy does not become a service in the topology
+
+Task 8 derives the service graph from span peer attributes, and a client now
+dials a proxy listener rather than its peer. Left alone, every trace would
+show `toxiproxy` sitting between each pair of real services — plausible
+enough to go unnoticed, which is why the design makes it this task's problem.
+
+So `demo_app.peer_attribution` puts the peer back: a span that went through a
+proxy is attributed to the service behind it, and the proxy is recorded
+alongside as `chaos.proxy.name` and `chaos.proxy.endpoint` rather than
+hidden. The attributes the topology is built from say exactly what they said
+before any proxy existed, and `tests/test_peer_attribution.py` proves it by
+running the same hop twice over real sockets — once direct, once through a
+transparent forwarder — and comparing the spans.
+
+It is installed in two places, which is not redundancy. `httpx` and `asyncpg`
+pass their peer attributes to `start_as_current_span`, so a span processor
+correcting them at `on_start` holds; `redis` starts the span first and sets
+the peer *inside* it, which would overwrite that correction, so the Redis
+edges are corrected in its `request_hook` instead.
+
+`DEMO_TOXIPROXY_HOST` controls the correction only. Emptying it does **not**
+take the proxies out of the path: compose substitutes `${VAR:-toxiproxy}` on
+an empty value as well as an unset one, and the per-service addresses are
+literals. An empty value therefore leaves every service dialling the proxy
+with the correction off, which is the corrupted topology this exists to
+prevent. The unproxied path the test compares against is the one in
+`tests/test_peer_attribution.py`, where no proxy is configured at all.
 
 ## Telemetry
 
