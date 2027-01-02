@@ -14,13 +14,16 @@ dependencies = [
   "sqlalchemy>=2.0.36",
   "alembic>=1.14",
   "psycopg[binary]>=3.2",
+  # Runtime, not just test: the AI client's transport calls the Claude
+  # Messages API over httpx, with retries switched off. It also backs
+  # FastAPI's TestClient.
+  "httpx>=0.28",
 ]
 
 [project.optional-dependencies]
 dev = [
   "pytest>=8.3",
   "pytest-cov>=6.0",
-  "httpx>=0.28",
 ]
 
 [tool.setuptools.packages.find]
