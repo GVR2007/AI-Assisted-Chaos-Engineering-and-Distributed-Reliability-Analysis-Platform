@@ -233,3 +233,40 @@ def test_permitted_operation_returns_the_entry_that_matched() -> None:
 
     assert operation is not None
     assert "cpu" in operation.needed_by
+
+
+# --------------------------------------------------------------------------
+# What is matched versus what is forwarded.
+# --------------------------------------------------------------------------
+
+
+def test_a_forwarded_request_keeps_its_query_string() -> None:
+    """Found by task 13: the query carries arguments the operation needs.
+
+    `/containers/{id}/kill?signal=SIGTERM` forwarded without its query is a
+    SIGKILL, because that is Docker's default -- which would make a
+    severity-3 service termination behave exactly like a severity-5 one and
+    the severity scale lie about the difference.
+    """
+    # Arrange
+    calls: list[tuple[str, str, bytes | None]] = []
+    proxy = DockerSocketProxy(_forwarder_recording_into(calls))
+
+    # Act
+    proxy.request("POST", f"/v1.43/containers/{CONTAINER}/kill?signal=SIGTERM")
+
+    # Assert: version gone, query intact.
+    assert calls == [("POST", f"/containers/{CONTAINER}/kill?signal=SIGTERM", None)]
+
+
+def test_the_query_still_does_not_change_which_rule_matches() -> None:
+    """The other half: a query must not be a way past the allowlist."""
+    assert is_permitted("POST", "/containers/create?name=x") is False
+    assert is_permitted("GET", f"/containers/{CONTAINER}/json?size=1") is True
+
+
+def test_stripping_the_version_leaves_the_query() -> None:
+    from chaos_platform.control.docker_proxy import strip_version
+
+    assert strip_version("/v1.43/containers/json?all=1") == "/containers/json?all=1"
+    assert strip_version("/containers/json") == "/containers/json"
