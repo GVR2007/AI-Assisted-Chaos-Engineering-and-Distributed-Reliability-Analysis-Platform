@@ -53,7 +53,7 @@ test: test-backend test-demo test-frontend ## Run every test suite and its cover
 test-backend: $(BACKEND_STAMP) ## Run backend pytest with the 80% coverage gate
 	cd backend && ../$(BACKEND_PY) -m pytest
 
-# No Docker: the demo suite asserts each hop's configured timeout, retry,
+# Mostly no Docker: the demo suite asserts each hop's configured timeout, retry,
 # backoff and fallback behaviour against stubs, so it runs anywhere.
 test-demo: $(DEMO_STAMP) ## Run demo-app pytest with the 80% coverage gate
 	cd demo && ../$(DEMO_PY) -m pytest

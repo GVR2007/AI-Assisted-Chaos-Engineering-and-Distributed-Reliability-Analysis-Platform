@@ -95,6 +95,25 @@ def _unavailable_reason() -> str | None:
     return None
 
 
+def _already_running() -> list[str]:
+    """Which of SERVICES have a container up right now.
+
+    The fixture refuses to touch a stack it did not start. `docker compose
+    down` takes no service list, so the obvious teardown removes the whole
+    `chaos-demo` project, and `-v` takes its named volumes with it -- which
+    means `make demo-up` followed by `make test` used to delete the demo's
+    Postgres data. Refusing is better than a narrower teardown, because it
+    also keeps this test off a Prometheus that is already holding somebody
+    else's series.
+    """
+    finished = _compose("ps", "--status", "running", "--format", "{{.Service}}",
+                        check=False)
+    if finished.returncode != 0:
+        return []
+    running = {line.strip() for line in finished.stdout.splitlines() if line.strip()}
+    return sorted(running.intersection(SERVICES))
+
+
 def _refuse_or_skip(message: str) -> None:
     if os.environ.get(SKIP_OPT_OUT_ENV, "").strip():
         pytest.skip(message)
@@ -186,6 +205,14 @@ def observability_stack() -> Iterator[None]:
     if reason is not None:
         _refuse_or_skip(reason)
 
+    running = _already_running()
+    if running:
+        _refuse_or_skip(
+            f"the demo stack is already running ({', '.join(running)});"
+            " this test will not start or stop a stack it does not own."
+            " Run `make demo-down` first"
+        )
+
     _compose("up", "-d", *SERVICES)
     try:
         _wait_until(
@@ -195,11 +222,34 @@ def observability_stack() -> Iterator[None]:
         )
         yield
     finally:
-        _compose("down", "-v", check=False)
+        # Only the two containers this fixture started. Never a bare `down`,
+        # which ends the whole project, and never a project-level `-v`, which
+        # deletes the demo's Postgres volume along with it.
+        _compose("rm", "--force", "--stop", "--volumes", *SERVICES, check=False)
+
+
+def _attempts_total() -> float:
+    """The sum of every ``demo_hop_attempts_total`` series, or 0."""
+    return sum(float(one["value"][1]) for one in query("demo_hop_attempts_total"))
 
 
 @pytest.fixture(scope="module")
-def one_demo_request(observability_stack: None) -> Iterator[str]:
+def attempts_before_the_request(observability_stack: None) -> float:
+    """What Prometheus already held before this run drove anything.
+
+    The Prometheus volume outlives a run, so asserting that the metric
+    merely *exists* would pass on a series an earlier run left behind --
+    with this run's export completely broken. Reproduced: pointing the OTLP
+    endpoint at a dead port against a stack holding old data gave 4 passed.
+    The tests below assert an increase over this number instead.
+    """
+    return _attempts_total()
+
+
+@pytest.fixture(scope="module")
+def one_demo_request(
+    observability_stack: None, attempts_before_the_request: float
+) -> Iterator[str]:
     """Drive one checkout through gateway, orders and inventory, exporting."""
     # Force the providers: set_meter_provider and set_tracer_provider take
     # effect once per process, and other tests in this suite have already
@@ -286,19 +336,23 @@ def one_demo_request(observability_stack: None) -> Iterator[str]:
 
 
 def test_a_metric_from_one_demo_request_is_retrievable_from_prometheus(
-    one_demo_request: str,
+    one_demo_request: str, attempts_before_the_request: float
 ) -> None:
     """The criterion, end to end through every hop of the pipeline."""
-    # Act / Assert
+    # Act: wait for this run's attempts to arrive, not for any at all.
     _wait_until(
-        lambda: query("demo_hop_attempts_total"),
+        lambda: _attempts_total() > attempts_before_the_request,
         PIPELINE_TIMEOUT_SECONDS,
-        "demo_hop_attempts to reach Prometheus",
+        "demo_hop_attempts from this run to reach Prometheus",
     )
 
+    # Assert
     series = query("demo_hop_attempts_total")
     assert series, "no demo_hop_attempts series in Prometheus"
-    assert sum(float(one["value"][1]) for one in series) >= 1
+    assert _attempts_total() > attempts_before_the_request, (
+        "the series in Prometheus did not grow, so nothing this run exported"
+        " reached it"
+    )
 
 
 def test_the_metric_carries_the_hop_it_came_from(one_demo_request: str) -> None:

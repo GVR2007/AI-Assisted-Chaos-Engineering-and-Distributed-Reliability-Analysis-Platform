@@ -1,4 +1,8 @@
-"""Shared fixtures. No test in this suite needs Docker or a live dependency."""
+"""Shared fixtures. Nothing here needs Docker or a live dependency.
+
+One module does: test_observability_integration.py starts the real
+Collector and Prometheus. It owns that setup itself and uses none of
+these fixtures."""
 
 from __future__ import annotations
 

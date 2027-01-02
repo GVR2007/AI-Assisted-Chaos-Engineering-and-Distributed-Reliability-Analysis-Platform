@@ -75,7 +75,8 @@ make demo-down    # removes the volumes too
 ```
 
 Host ports are in the 18080+ range: gateway 18080, orders 18081, inventory
-18082, payments 18083, Postgres 18432, Redis 18379. Every one of them binds
+18082, payments 18083, Postgres 18432, Redis 18379, the Collector's OTLP
+intake 18318 and its Prometheus exposition 18889, and Prometheus 19090. Every one of them binds
 `DEMO_BIND_ADDRESS`, which defaults to `127.0.0.1` — Docker publishes below
 ufw, so an unqualified port reaches the LAN and any tailnet whatever the host
 firewall says. Override these and the rest with the variables in
@@ -112,9 +113,10 @@ from the platform's own Postgres, which design section 9 requires and
 ## Telemetry
 
 Export is OTLP over HTTP to `OTEL_EXPORTER_OTLP_ENDPOINT`, which compose fills
-from `DEMO_OTLP_ENDPOINT`. Task 5 builds the Collector; until then the variable
-is empty, which turns the exporters off rather than leaving the services
-retrying. An endpoint without an `http(s)://` scheme is refused at startup,
+from `DEMO_OTLP_ENDPOINT`, which now defaults to the Collector at
+`http://otel-collector:4318`. Emptying it turns the exporters off rather than
+leaving the services retrying, which is what it did before the Collector
+existed. An endpoint without an `http(s)://` scheme is refused at startup,
 because this package exports OTLP over HTTP and the gRPC port would export
 into nothing. Trace-context propagation is installed either way, so one
 request is one trace with or without a Collector listening.
@@ -127,7 +129,15 @@ exists. Startup states either the endpoint it will use or that export is off.
 ## Tests
 
 `make test-demo` — part of `make test` — runs the suite with its own 80%
-coverage gate. Nothing in it needs Docker: each hop's timeout, retry count,
+coverage gate. **`tests/test_observability_integration.py` needs Docker** —
+it starts the real Collector and Prometheus and queries them, because a
+configuration file asserted as text proves nothing about a pipeline. It
+*fails* rather than skips when Docker is missing, on the same reasoning as
+the schema tests; set `CHAOS_ALLOW_SKIPPING_DOCKER_TESTS=1` to accept that
+trade deliberately. It also refuses to run when the demo stack is already up,
+rather than tearing down a stack it does not own.
+
+Everything else needs nothing: each hop's timeout, retry count,
 backoff, concurrency limit and fallback is asserted against stubs, and the
 container, credential and network separation is asserted by parsing the
 compose file.

@@ -182,13 +182,15 @@ services:
       - "${DEMO_BIND_ADDRESS:-127.0.0.1}:${DEMO_OTLP_HOST_PORT:-18318}:4318"
       - "${DEMO_BIND_ADDRESS:-127.0.0.1}:${DEMO_COLLECTOR_METRICS_PORT:-18889}:8889"
     networks: [demo]
-    healthcheck:
-      # The Collector image carries no shell utilities, so its own metrics
-      # endpoint answering is the liveness signal.
-      test: ["CMD", "/otelcol-contrib", "--version"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+    # Deliberately no healthcheck. The image is distroless -- no shell, no
+    # curl -- so nothing inside it can probe the Collector's own endpoints,
+    # and the only runnable check, `otelcol-contrib --version`, starts a
+    # second process that exits 0 whenever the image can run at all. That
+    # reports healthy for a Collector that is forwarding nothing, which is
+    # worse than no healthcheck: `make demo-up --wait` would wait for it and
+    # then believe it. Nothing depends on this service being healthy, and
+    # liveness is observable from outside, which is what the integration
+    # test asserts with `up{job="chaos-demo-collector"}`.
 
   prometheus:
     image: prom/prometheus:${DEMO_PROMETHEUS_VERSION:-v3.1.0}

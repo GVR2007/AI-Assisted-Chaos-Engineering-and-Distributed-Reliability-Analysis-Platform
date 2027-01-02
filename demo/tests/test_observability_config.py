@@ -23,6 +23,7 @@ from typing import Any
 
 import pytest
 import yaml
+from compose_support import default_of as _default_of
 
 DEMO_DIR = Path(__file__).resolve().parents[1]
 COMPOSE_FILE = DEMO_DIR / "docker-compose.yml"
@@ -93,14 +94,36 @@ def test_the_collector_batch_timeout_is_five_seconds(
 
 
 def test_the_sdk_export_interval_is_five_seconds(compose: dict[str, Any]) -> None:
-    """Read from the variable the services are actually given."""
+    """Read from the variable the services are actually given.
+
+    The default is compared, not searched for. ``"5000" in "${VAR:-15000}"``
+    is true, so a substring check here passed for 15000, 50000 and 5000000
+    and only ever caught 10000 -- an acceptance criterion that held for one
+    wrong value out of every other.
+    """
     for name in ("gateway", "orders", "inventory", "payments"):
         value = str(
             compose["services"][name]["environment"][
                 "DEMO_OTEL_EXPORT_INTERVAL_MILLIS"
             ]
         )
-        assert SDK_EXPORT_INTERVAL_MILLIS in value, name
+        assert _default_of(value) == SDK_EXPORT_INTERVAL_MILLIS, name
+
+
+def test_the_env_example_agrees_with_the_compose_default(compose: dict[str, Any]) -> None:
+    """Otherwise a copied .env silently exports on a different interval."""
+    # Arrange
+    example = (Path(__file__).resolve().parents[1] / ".env.example").read_text()
+
+    # Act
+    declared = [
+        line.split("=", 1)[1].strip()
+        for line in example.splitlines()
+        if line.startswith("DEMO_OTEL_EXPORT_INTERVAL_MILLIS=")
+    ]
+
+    # Assert
+    assert declared == [SDK_EXPORT_INTERVAL_MILLIS], declared
 
 
 def test_prometheus_retains_thirty_days(compose: dict[str, Any]) -> None:
