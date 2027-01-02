@@ -61,6 +61,13 @@ UNSET: Final = "<unset>"
 DEFAULT_CLAUDE_MODEL_ID: Final = "claude-sonnet-5-6"
 FLOATING_MODEL_SUFFIX: Final = "-latest"
 
+#: Section 11: nothing in the critical path waits on the API. The deadline is
+#: short enough that a stalled call is abandoned well inside a stage, and
+#: there is no retry behind it, so this is the whole cost of a bad call.
+DEFAULT_CLAUDE_TIMEOUT_SECONDS: Final = 20.0
+#: A deadline longer than this is indistinguishable from none at all.
+MAXIMUM_CLAUDE_TIMEOUT_SECONDS: Final = 120.0
+
 MINIMUM_API_TOKEN_LENGTH: Final = 16
 MINIMUM_PORT: Final = 1
 MAXIMUM_PORT: Final = 65535
@@ -134,6 +141,14 @@ class Settings(BaseSettings):
     # analysis section marked unavailable (design section 11).
     claude_api_key: SecretStr | None = None
     claude_model_id: str = DEFAULT_CLAUDE_MODEL_ID
+    #: The per-request deadline. ``gt=0`` rather than ``ge=0``: a zero
+    #: deadline would make every call fail before it was sent, which reads as
+    #: an outage rather than as the "AI disabled" the operator meant.
+    claude_timeout_seconds: float = Field(
+        default=DEFAULT_CLAUDE_TIMEOUT_SECONDS,
+        gt=0,
+        le=MAXIMUM_CLAUDE_TIMEOUT_SECONDS,
+    )
 
     # Observability backends.
     prometheus_base_url: AnyHttpUrl = DEFAULT_PROMETHEUS_BASE_URL  # type: ignore[assignment]

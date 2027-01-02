@@ -17,7 +17,9 @@ from pydantic import ValidationError
 
 from chaos_platform.settings import (
     DEFAULT_CLAUDE_MODEL_ID,
+    DEFAULT_CLAUDE_TIMEOUT_SECONDS,
     ENV_PREFIX,
+    MAXIMUM_CLAUDE_TIMEOUT_SECONDS,
     MAXIMUM_PORT,
     MINIMUM_PORT,
     MINIMUM_API_TOKEN_LENGTH,
@@ -217,6 +219,36 @@ def test_a_floating_model_alias_is_refused_because_the_model_must_be_pinned(
 
     # Assert
     assert "CHAOS_CLAUDE_MODEL_ID" in str(raised.value)
+
+
+def test_the_ai_request_deadline_has_a_documented_default() -> None:
+    # Assert - design section 11: nothing in the critical path waits on the
+    # API, so the deadline is configuration rather than a magic number.
+    assert load_settings().claude_timeout_seconds == DEFAULT_CLAUDE_TIMEOUT_SECONDS
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        pytest.param("0", id="zero"),
+        pytest.param("-1", id="negative"),
+        pytest.param(str(MAXIMUM_CLAUDE_TIMEOUT_SECONDS + 1), id="above-the-maximum"),
+        pytest.param("soon", id="not-a-number"),
+    ],
+)
+def test_an_unusable_ai_request_deadline_is_refused_and_named(
+    monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    # Arrange - a zero deadline fails every call before it is sent, and a
+    # deadline of an hour is indistinguishable from having none.
+    monkeypatch.setenv("CHAOS_CLAUDE_TIMEOUT_SECONDS", value)
+
+    # Act
+    with pytest.raises(SettingsError) as raised:
+        load_settings()
+
+    # Assert
+    assert "CHAOS_CLAUDE_TIMEOUT_SECONDS" in str(raised.value)
 
 
 def test_a_blank_claude_key_is_refused_rather_than_read_as_disabled(
