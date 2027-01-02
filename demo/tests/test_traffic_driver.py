@@ -170,9 +170,76 @@ async def test_saturation_is_recorded_rather_than_silently_slowing_down() -> Non
     for _ in range(STEADY.concurrency + 5):
         await driver.tick()
 
+    # Assert: visible, and visible as what it is.
+    stats = driver.stats()
+    assert stats["saturated"] == 5, stats
+    assert stats["in_flight"] == STEADY.concurrency
+
+    # Nothing failed: every request that was sent is still in flight. The
+    # old assertion was `failures >= 1`, which held whether the count was
+    # right or absurd -- it reported 296 failures for 116 requests.
+    assert stats["failures"] == 0, stats
+    assert stats["requests"] == STEADY.concurrency
+
+
+async def test_the_counts_always_add_up() -> None:
+    """successes + failures + in flight == requests, whatever happened.
+
+    The invariant no test asserted. Counting a skipped tick as a failure
+    broke it silently, and an error rate computed from those numbers came
+    out above 100%.
+    """
+    # Arrange
+    clock = FakeClock()
+    outcomes = iter([True, False, True, False, True])
+
+    async def mixed() -> bool:
+        try:
+            return next(outcomes)
+        except StopIteration:
+            raise RuntimeError("boom") from None
+
+    driver = TrafficDriver(send=mixed, clock=clock, sleep=clock.sleep)
+    driver.select("steady")
+
+    # Act
+    for _ in range(8):
+        await driver.tick()
+    await driver.drain()
+
+    # Assert: once nothing is in flight, every request has one outcome.
+    stats = driver.stats()
+    assert stats["successes"] + stats["failures"] == stats["requests"], stats
+    assert stats["successes"] == 3 and stats["failures"] == 5, stats
+
+
+async def test_a_saturated_run_still_adds_up() -> None:
+    """Where the invariant actually broke.
+
+    A skipped tick used to increment `failures` without `requests`, so the
+    outcomes outnumbered the requests and an error rate computed from them
+    exceeded 100%.
+    """
+    # Arrange: nothing ever completes, so every slot stays busy.
+    clock = FakeClock()
+
+    async def never_returns() -> bool:
+        await asyncio.sleep(3600)
+        return True
+
+    driver = TrafficDriver(send=never_returns, clock=clock, sleep=clock.sleep)
+    driver.select("steady")
+
+    # Act: far more ticks than slots.
+    for _ in range(STEADY.concurrency + 20):
+        await driver.tick()
+
     # Assert
-    assert driver.stats()["failures"] >= 1
-    assert driver.stats()["in_flight"] == STEADY.concurrency
+    stats = driver.stats()
+    assert stats["successes"] + stats["failures"] == 0, stats
+    assert stats["requests"] == STEADY.concurrency, stats
+    assert stats["saturated"] == 20, stats
+    assert stats["failures"] <= stats["requests"], stats
 
 
 # --------------------------------------------------------------------------
@@ -330,3 +397,45 @@ def test_the_api_has_no_route_that_runs_a_stage() -> None:
         path for path, methods in routes if {"POST", "PUT", "PATCH", "DELETE"} & set(methods)
     }
     assert mutating == {"/profile"}, mutating
+
+
+async def test_a_switch_with_requests_in_flight_does_not_contaminate_the_window() -> None:
+    """The case the suite used to avoid by draining first.
+
+    `_run_for` calls drain() before returning, so every switch test
+    switched with nothing in flight -- the one condition under which this
+    bug cannot appear. Requests resolved `self._counters` when they
+    *finished*, so a switch from a faulted stage to recovery charged the
+    fault's failures to recovery, and the new window could report more
+    successes than requests.
+    """
+    # Arrange: requests that finish only when released.
+    clock = FakeClock()
+    release = asyncio.Event()
+
+    async def waits_then_fails() -> bool:
+        await release.wait()
+        return False
+
+    driver = TrafficDriver(send=waits_then_fails, clock=clock, sleep=clock.sleep)
+    driver.select("steady")
+
+    # Act: start four, switch while they are all still in flight, then let
+    # them finish in the new window's lifetime.
+    for _ in range(STEADY.concurrency):
+        await driver.tick()
+    assert driver.stats()["in_flight"] == STEADY.concurrency
+
+    driver.select("idle")
+    after_switch = driver.stats()
+    release.set()
+    await driver.drain()
+
+    # Assert: the new window saw none of them.
+    assert after_switch["requests"] == 0, after_switch
+    settled = driver.stats()
+    assert settled["requests"] == 0, settled
+    assert settled["failures"] == 0, (
+        "the previous profile's failures landed in this window"
+    )
+    assert settled["successes"] == 0, settled

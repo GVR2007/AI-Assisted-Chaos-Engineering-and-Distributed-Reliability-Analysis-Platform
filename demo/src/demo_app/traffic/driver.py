@@ -52,6 +52,15 @@ class ProfileCounters:
     requests: int = 0
     successes: int = 0
     failures: int = 0
+    saturated: int = 0
+    """Ticks that sent nothing because every slot was busy.
+
+    Kept apart from ``failures`` because nothing failed. Counting a skipped
+    tick as a failure made `failures / requests` exceed 1: over a simulated
+    60s with a 2s hang, steady reported 116 requests and 296 failures, and
+    an error rate of 255% for a run in which every request that was sent
+    succeeded.
+    """
     started_at: float = 0.0
 
     def as_dict(self) -> dict[str, Any]:
@@ -59,6 +68,7 @@ class ProfileCounters:
             "requests": self.requests,
             "successes": self.successes,
             "failures": self.failures,
+            "saturated": self.saturated,
         }
 
 
@@ -129,8 +139,9 @@ class TrafficDriver:
         else:
             # Saturated: the demo cannot keep up with the configured rate.
             # Recorded rather than silently slowing down, so a rate that the
-            # system cannot sustain is visible in the stats.
-            self._counters.failures += 1
+            # system cannot sustain is visible in the stats -- but under its
+            # own name, because no request failed and none was even sent.
+            self._counters.saturated += 1
             LOGGER.warning(
                 "traffic at %s req/s is saturated with %d in flight",
                 profile.requests_per_second,
@@ -139,22 +150,33 @@ class TrafficDriver:
         await self.sleep(profile.interval_seconds)
 
     def _start_one(self) -> None:
-        self._counters.requests += 1
-        task = asyncio.ensure_future(self._send_one())
+        # The window is captured here, at dispatch, and handed to the
+        # request. Reading self._counters when the request *finishes* put
+        # its outcome in whatever window was current by then, so a switch
+        # from a faulted stage to recovery charged the fault's failures to
+        # recovery -- the contamination select() says it prevents. With
+        # burst's concurrency that is up to 16 responses crossing the
+        # boundary, and the new window could report more successes than
+        # requests.
+        counters = self._counters
+        counters.requests += 1
+        task = asyncio.ensure_future(self._send_one(counters))
         self._in_flight.add(task)
         task.add_done_callback(self._in_flight.discard)
 
-    async def _send_one(self) -> None:
+    async def _send_one(self, counters: ProfileCounters) -> None:
         try:
             ok = await self.send()
         except Exception as error:  # noqa: BLE001 - the driver must outlive the app
-            self._counters.failures += 1
-            LOGGER.debug("traffic request failed: %s", error)
+            counters.failures += 1
+            LOGGER.warning(
+                "traffic request failed: %s", type(error).__name__
+            )
             return
         if ok:
-            self._counters.successes += 1
+            counters.successes += 1
         else:
-            self._counters.failures += 1
+            counters.failures += 1
 
     async def run_forever(self) -> None:
         """Tick until cancelled."""

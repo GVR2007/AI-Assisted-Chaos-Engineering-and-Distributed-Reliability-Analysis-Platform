@@ -19,12 +19,12 @@ import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..policies import GATEWAY_TO_ORDERS
 from ..services.common import add_identity_routes
 from .driver import CHECKOUT_PAYLOAD, TrafficDriver
 from .profiles import (
     DEFAULT_PROFILE_NAME,
     PROFILES,
+    TRAFFIC_TIMEOUT_SECONDS,
     UnknownProfileError,
 )
 
@@ -64,7 +64,7 @@ def create_app(
     resolved = driver
     if resolved is None:
         client = httpx.AsyncClient(
-            base_url=gateway_url, timeout=GATEWAY_TO_ORDERS.timeout_seconds
+            base_url=gateway_url, timeout=TRAFFIC_TIMEOUT_SECONDS
         )
         resolved = TrafficDriver(
             send=build_sender(client),
@@ -105,7 +105,7 @@ def create_app(
         }
 
     @app.post("/profile")
-    def select_profile(request: ProfileRequest) -> dict[str, Any]:
+    async def select_profile(request: ProfileRequest) -> dict[str, Any]:
         """Switch profiles. The only thing that changes the load."""
         try:
             chosen = resolved.select(request.profile)
@@ -119,7 +119,7 @@ def create_app(
         }
 
     @app.get("/profiles")
-    def list_profiles() -> dict[str, Any]:
+    async def list_profiles() -> dict[str, Any]:
         """Every profile, so an operator need not read the source."""
         return {
             "profiles": [
@@ -135,7 +135,7 @@ def create_app(
         }
 
     @app.get("/stats")
-    def read_stats() -> dict[str, Any]:
+    async def read_stats() -> dict[str, Any]:
         """Counts since the current profile was selected."""
         return resolved.stats()
 

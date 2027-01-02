@@ -10,6 +10,8 @@ that is too quiet. So the arithmetic is asserted, not assumed.
 from __future__ import annotations
 
 import pytest
+from demo_app.traffic.profiles import TRAFFIC_TIMEOUT_SECONDS
+from demo_app.policies import GATEWAY_TO_ORDERS
 
 from demo_app.traffic import (
     BURST,
@@ -64,6 +66,17 @@ def test_every_driving_profile_clears_the_floor_with_room_to_spare(
 
 def test_steady_gives_three_hundred_requests_in_the_shortest_stage() -> None:
     assert STEADY.requests_in(SHORTEST_STAGE_SECONDS) == 300
+
+
+def test_burst_gives_twelve_hundred_requests_in_the_shortest_stage() -> None:
+    """Pinned to a literal, as steady is.
+
+    Everything else about burst was asserted against BURST's own constant,
+    so changing the rate from 20 to 6 passed the whole suite -- and 6 req/s
+    is not a burst, it barely exceeds steady.
+    """
+    assert BURST.requests_per_second == 20.0
+    assert BURST.requests_in(SHORTEST_STAGE_SECONDS) == 1200
 
 
 def test_burst_is_faster_than_steady() -> None:
@@ -138,3 +151,45 @@ def test_concurrency_below_one_is_refused() -> None:
 def test_the_profile_table_cannot_be_edited_in_place() -> None:
     with pytest.raises(TypeError):
         PROFILES["steady"] = IDLE  # type: ignore[index]
+
+
+# --------------------------------------------------------------------------
+# The driver's deadline against the gateway's contract
+# --------------------------------------------------------------------------
+
+
+def test_the_driver_waits_longer_than_the_gateway_can_legitimately_take() -> None:
+    """Otherwise a success is recorded as a failure.
+
+    `gateway -> orders` is 2s with one retry at 200ms backoff, so a
+    checkout that succeeds can take 4.2s. The driver used to use the hop's
+    own 2s as its client timeout, so under a latency fault it gave up on
+    requests the gateway went on to answer 201 -- and counted them as
+    user-visible errors, in precisely the runs being measured.
+    """
+    # Arrange: the worst case, from the policy rather than from a comment.
+    worst_case = (
+        GATEWAY_TO_ORDERS.attempts * GATEWAY_TO_ORDERS.timeout_seconds
+        + (GATEWAY_TO_ORDERS.backoff_seconds or 0.0) * GATEWAY_TO_ORDERS.retries
+    )
+
+    # Assert
+    assert worst_case == pytest.approx(4.2), worst_case
+    assert TRAFFIC_TIMEOUT_SECONDS > worst_case, (
+        f"the driver gives up at {TRAFFIC_TIMEOUT_SECONDS}s, before the"
+        f" gateway's {worst_case}s worst case"
+    )
+
+
+def test_every_profile_can_sustain_its_rate_while_requests_are_outstanding() -> None:
+    """Concurrency below rate x timeout means skipped ticks under a fault.
+
+    At the old 2s timeout, steady had 4 slots where it needed 10, so a slow
+    gateway silently dropped it to about 2 req/s while `/stats` went on
+    reporting 5.
+    """
+    for profile in (STEADY, BURST):
+        needed = profile.requests_per_second * TRAFFIC_TIMEOUT_SECONDS
+        assert profile.concurrency >= needed, (
+            f"{profile.name}: {profile.concurrency} slots for {needed} needed"
+        )

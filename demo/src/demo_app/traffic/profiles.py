@@ -19,6 +19,10 @@ a property of driving profiles rather than of all of them.
 
 from __future__ import annotations
 
+from math import ceil
+
+from ..policies import GATEWAY_TO_ORDERS
+
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final, Mapping
@@ -81,12 +85,40 @@ IDLE: Final = Profile(
     description="no traffic; for a stage that should see none",
 )
 
+#: How long the driver waits for the gateway, derived from the gateway's own
+#: contract rather than guessed. `gateway -> orders` is 2s with one retry at
+#: 200ms backoff, so a *successful* checkout can legitimately take 4.2s.
+#: Using the hop's 2s as the client timeout made the driver give up on
+#: requests the gateway was about to answer, and record a failure for an
+#: order that was in fact created -- overstating user-visible errors in
+#: exactly the faulted runs the driver exists to measure.
+GATEWAY_WORST_CASE_SECONDS: Final = (
+    GATEWAY_TO_ORDERS.attempts * GATEWAY_TO_ORDERS.timeout_seconds
+    + (GATEWAY_TO_ORDERS.backoff_seconds or 0.0) * GATEWAY_TO_ORDERS.retries
+)
+#: Plus a second, so a response that arrives at the contract's limit still
+#: counts. Computed, not written down, so raising the hop's timeout cannot
+#: leave this behind.
+TRAFFIC_TIMEOUT_SECONDS: Final = GATEWAY_WORST_CASE_SECONDS + 1.0
+
+
+def concurrency_for(requests_per_second: float) -> int:
+    """Enough slots to sustain the rate while a request is still waiting.
+
+    rate x timeout is how many can be outstanding at once when every
+    request takes the full deadline. Fewer, and a slow gateway makes the
+    driver skip ticks and quietly drive below the rate it reports -- at the
+    old 2s timeout, steady fell to about 2 req/s under a fault.
+    """
+    return max(1, ceil(requests_per_second * TRAFFIC_TIMEOUT_SECONDS))
+
+
 #: 5/s over the shortest 60s stage is 300 requests -- three times the floor,
 #: so a stage that loses requests to a fault still has enough to decide on.
 STEADY: Final = Profile(
     name="steady",
     requests_per_second=5.0,
-    concurrency=4,
+    concurrency=concurrency_for(5.0),
     description="a constant rate; the baseline and recovery default",
 )
 
@@ -95,7 +127,7 @@ STEADY: Final = Profile(
 BURST: Final = Profile(
     name="burst",
     requests_per_second=20.0,
-    concurrency=16,
+    concurrency=concurrency_for(20.0),
     description="a high rate; for exercising queueing and shedding",
 )
 
