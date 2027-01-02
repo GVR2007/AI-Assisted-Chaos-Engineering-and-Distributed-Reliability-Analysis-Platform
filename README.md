@@ -19,6 +19,11 @@ Never edit it by hand: `scripts/okf_export.py` rewrites it from the issues on
 every issue event, so a hand edit is overwritten and the issues are always the
 source of truth.
 
+Nothing merges without the **review gate**: `scripts/review_gate.py` settles
+what a machine can settle, review agents judge whether the change is the one
+the task asked for, and the merge happens only on a clean report. See
+`.claude/skills/review-gate/SKILL.md`.
+
 Work was tracked in Neo4j until January 2027, and **task numbers are not issue
 numbers** — task 1 is issue #42, because issues #1–#18 were already bug reports.
 Older commit messages, branch names and the design document all use task

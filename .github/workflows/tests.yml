@@ -28,7 +28,7 @@ jobs:
           # scripts/ on the path), so coverage has to be asked for by name
           # too. Given the file paths it measures nothing and reports 0%.
           python3 -m pytest scripts/tests \
-            --cov=okf_export --cov=okf_validate \
+            --cov=okf_export --cov=okf_validate --cov=review_gate \
             --cov-report=term-missing --cov-fail-under=80
 
       - name: The shell scripts at least parse
