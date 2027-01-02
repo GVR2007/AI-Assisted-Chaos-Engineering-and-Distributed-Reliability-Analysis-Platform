@@ -171,9 +171,13 @@ correcting them at `on_start` holds; `redis` starts the span first and sets
 the peer *inside* it, which would overwrite that correction, so the Redis
 edges are corrected in its `request_hook` instead.
 
-Setting `DEMO_TOXIPROXY_HOST` to an empty value turns both the rewriting and
-the proxy addressing off, which is the unproxied path the test compares
-against.
+`DEMO_TOXIPROXY_HOST` controls the correction only. Emptying it does **not**
+take the proxies out of the path: compose substitutes `${VAR:-toxiproxy}` on
+an empty value as well as an unset one, and the per-service addresses are
+literals. An empty value therefore leaves every service dialling the proxy
+with the correction off, which is the corrupted topology this exists to
+prevent. The unproxied path the test compares against is the one in
+`tests/test_peer_attribution.py`, where no proxy is configured at all.
 
 ## Telemetry
 

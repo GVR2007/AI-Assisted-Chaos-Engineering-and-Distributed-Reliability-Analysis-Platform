@@ -39,15 +39,20 @@ from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 from opentelemetry.sdk.trace import Span, SpanProcessor
+from opentelemetry.trace import SpanKind
 
 from .topology import Edge
 
 # Old semantic conventions, which is what this dependency set emits today,
 # and the stable ones it would emit under OTEL_SEMCONV_STABILITY_OPT_IN.
 # Both are handled so opting in later cannot quietly stop the correction.
-PEER_NAME_ATTRIBUTES = ("net.peer.name", "server.address")
-PEER_PORT_ATTRIBUTES = ("net.peer.port", "server.port")
+PEER_NAME_ATTRIBUTES = ("net.peer.name", "server.address", "network.peer.address")
+PEER_PORT_ATTRIBUTES = ("net.peer.port", "server.port", "network.peer.port")
 URL_ATTRIBUTES = ("http.url", "url.full")
+# The ASGI instrumentation writes the Host header here as ``host:port``.
+# A server span behind a proxy therefore names the proxy, and task 8 would
+# read a service that does not exist.
+AUTHORITY_ATTRIBUTES = ("http.server_name",)
 
 PROXY_NAME_ATTRIBUTE = "chaos.proxy.name"
 PROXY_ENDPOINT_ATTRIBUTE = "chaos.proxy.endpoint"
@@ -142,18 +147,99 @@ def _proxy_host(endpoints: Endpoints, edge: Edge) -> str:
 
 
 class PeerAttributionProcessor(SpanProcessor):
-    """Corrects the spans whose peer attributes exist at span start.
+    """Corrects the client spans whose peer attributes exist at span start.
 
     That is the ``httpx`` and ``asyncpg`` edges. Redis is corrected by
-    :func:`redis_request_hook` instead, for the ordering reason in this
+    :func:`make_redis_request_hook` and the server side by
+    :func:`make_server_request_hook`, for the ordering reason in this
     module's docstring.
+
+    **Client spans only, and that is load-bearing.** Applied to a server
+    span this did active harm: the ASGI instrumentation builds ``http.url``
+    from the Host header, so a request that arrived through a proxy matched
+    here, and ``net.peer.port`` -- which on a server span is the remote
+    client's ephemeral port, not a peer's -- was overwritten with the
+    upstream's. The instrumentation then rewrote its own attributes
+    afterwards, so the only lasting trace was a spurious ``chaos.proxy.*``
+    on a span that had not been corrected at all.
     """
 
     def __init__(self, endpoints: Endpoints) -> None:
         self._endpoints = endpoints
 
     def on_start(self, span: Span, parent_context: Any | None = None) -> None:
+        if span.kind is not SpanKind.CLIENT:
+            return
         restore_peer(span, self._endpoints)
+
+
+def restore_server_authority(span: Span, endpoints: Endpoints) -> Edge | None:
+    """Name the service in a server span, and touch nothing else.
+
+    Deliberately narrower than :func:`restore_peer`, because on a server
+    span the peer attributes mean the opposite thing. ``net.peer.port``
+    there is the *remote client's* ephemeral port; rewriting it to the
+    upstream's port does not correct anything, it destroys the one number
+    that says who called. An earlier version of this hook reused
+    ``restore_peer`` and did exactly that -- a span recording the caller's
+    port 58215 when the caller was on 35500.
+
+    So this rewrites only what genuinely names the callee: the URL the
+    request was made to, and the Host authority it carried.
+    """
+    if not endpoints or not span.is_recording():
+        return None
+
+    attributes = span.attributes or {}
+    edge: Edge | None = None
+
+    url_match = _matched_by_url(span, endpoints)
+    if url_match is not None:
+        edge, url_attribute, rewritten = url_match
+        span.set_attribute(url_attribute, rewritten)
+
+    for authority_attribute in AUTHORITY_ATTRIBUTES:
+        authority = attributes.get(authority_attribute)
+        if not isinstance(authority, str) or ":" not in authority:
+            continue
+        host, _, port = authority.rpartition(":")
+        matched = endpoints.get((host, _as_port(port) or -1))
+        if matched is None:
+            continue
+        edge = edge or matched
+        span.set_attribute(
+            authority_attribute, f"{matched.upstream_host}:{matched.upstream_port}"
+        )
+
+    if edge is None:
+        return None
+    span.set_attribute(PROXY_NAME_ATTRIBUTE, edge.name)
+    span.set_attribute(
+        PROXY_ENDPOINT_ATTRIBUTE,
+        f"{_proxy_host(endpoints, edge)}:{edge.listen_port}",
+    )
+    return edge
+
+
+def make_server_request_hook(endpoints: Endpoints) -> Any:
+    """A FastAPI ``server_request_hook`` that names the service, not the proxy.
+
+    A client behind a proxy sends ``Host: toxiproxy:21002``, so the server
+    span the callee records says it was asked for a URL on the proxy. Task 8
+    reading that would discover a service that does not exist -- the same
+    corruption this module exists to prevent, on the other side of the wire.
+
+    It has to be a hook rather than the span processor because the ASGI
+    instrumentation calls ``set_attributes`` and only then the hook
+    (``asgi/__init__.py``: the attributes go in at one line, the hook is
+    invoked at the next), so a correction made at ``on_start`` is
+    overwritten before anyone sees it.
+    """
+
+    def hook(span: Span, scope: Any) -> None:
+        restore_server_authority(span, endpoints)
+
+    return hook
 
 
 def make_redis_request_hook(endpoints: Endpoints) -> Any:

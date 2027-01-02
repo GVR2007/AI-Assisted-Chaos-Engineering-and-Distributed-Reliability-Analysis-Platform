@@ -30,11 +30,13 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 
 from demo_app.clients.http import ResilientHttpClient
 from demo_app.peer_attribution import (
+    URL_ATTRIBUTES,
     PROXY_ENDPOINT_ATTRIBUTE,
     PROXY_NAME_ATTRIBUTE,
     PeerAttributionProcessor,
     make_redis_request_hook,
     restore_peer,
+    restore_server_authority,
 )
 from demo_app.policies import ORDERS_TO_INVENTORY
 from demo_app.topology import Edge, Protocol
@@ -210,7 +212,16 @@ async def test_the_peer_in_the_span_is_the_service_not_the_proxy(
         )
 
     # Assert: the URL names the upstream's port, never the listener's.
-    urls = [span["http.url"] for span in spans if "http.url" in span]
+    # Read under whichever convention is in force: the attribute is
+    # http.url by default and url.full under OTEL_SEMCONV_STABILITY_OPT_IN,
+    # and a test that knew only the first reported a pass under the second
+    # while the correction was in fact broken.
+    urls = [
+        span[name]
+        for span in spans
+        for name in URL_ATTRIBUTES
+        if name in span
+    ]
     assert urls, spans
     for url in urls:
         assert f":{upstream[1]}/" in url, url
@@ -252,6 +263,11 @@ ENDPOINTS = {ENDPOINT: POSTGRES_EDGE}
         # What they emit under OTEL_SEMCONV_STABILITY_OPT_IN, so opting in
         # later cannot quietly stop the correction.
         ("server.address", "server.port"),
+        # What httpx adds under the same opt-in. These were missing, and
+        # the span came out carrying the proxy address while every test
+        # passed -- the gap that made this parametrisation look thorough
+        # when it was only a list of the names the code already knew.
+        ("network.peer.address", "network.peer.port"),
     ],
 )
 def test_a_database_peer_is_restored_under_either_semantic_convention(
@@ -446,3 +462,186 @@ def test_the_url_keeps_its_path_and_query_when_the_peer_is_restored(
     assert (
         recording_span.attributes["http.url"] == "http://orders:8000/orders?replay=1"
     )
+
+
+# --------------------------------------------------------------------------
+# Server spans. The clause says attribution is identical, not "on the client
+# side". A request that arrived through a proxy must not leave a span naming
+# the proxy either.
+# --------------------------------------------------------------------------
+
+
+def _server_span(url: str, authority: str, peer_port: int) -> Any:
+    """A span shaped like the one the ASGI instrumentation produces."""
+    provider = TracerProvider()
+    force_tracer_provider(provider)
+    tracer = trace_api.get_tracer("test")
+    span = tracer.start_span("GET /stock/{sku}", kind=trace_api.SpanKind.SERVER)
+    span.set_attribute("http.url", url)
+    span.set_attribute("http.server_name", authority)
+    span.set_attribute("net.peer.port", peer_port)
+    return span
+
+
+def test_a_server_span_is_named_for_the_service_not_the_proxy() -> None:
+    """The ASGI instrumentation builds these from the Host header.
+
+    Behind a proxy that header names the proxy, so task 8 reading the server
+    span would discover a service that does not exist.
+    """
+    # Arrange
+    span = _server_span("http://toxiproxy:21001/orders", "toxiproxy:21001", 35500)
+
+    # Act
+    edge = restore_server_authority(span, HTTP_ENDPOINTS)
+
+    # Assert
+    assert edge is HTTP_EDGE
+    assert span.attributes["http.url"] == "http://orders:8000/orders"
+    assert span.attributes["http.server_name"] == "orders:8000"
+
+
+def test_a_server_span_keeps_the_port_of_the_client_that_called_it() -> None:
+    """The regression this split exists to prevent.
+
+    On a server span `net.peer.port` is the *caller's* ephemeral port, not a
+    peer's. An earlier version of the hook reused `restore_peer` and
+    overwrote it with the upstream's port, destroying the one number that
+    says who called.
+    """
+    # Arrange
+    span = _server_span("http://toxiproxy:21001/orders", "toxiproxy:21001", 35500)
+
+    # Act
+    restore_server_authority(span, HTTP_ENDPOINTS)
+
+    # Assert
+    assert span.attributes["net.peer.port"] == 35500
+
+
+def test_the_processor_leaves_server_spans_alone() -> None:
+    """It runs at on_start, where the instrumentation overwrites it anyway.
+
+    Applied to a server span it only ever left a spurious `chaos.proxy.*`
+    on a span it had not corrected.
+    """
+    # Arrange
+    span = _server_span("http://toxiproxy:21001/orders", "toxiproxy:21001", 35500)
+
+    # Act
+    PeerAttributionProcessor(HTTP_ENDPOINTS).on_start(span)
+
+    # Assert
+    assert PROXY_NAME_ATTRIBUTE not in span.attributes
+    assert span.attributes["http.url"] == "http://toxiproxy:21001/orders"
+
+
+def test_a_server_span_that_did_not_come_through_a_proxy_is_untouched() -> None:
+    # Arrange
+    span = _server_span("http://orders:8000/orders", "orders:8000", 35500)
+
+    # Act / Assert
+    assert restore_server_authority(span, HTTP_ENDPOINTS) is None
+    assert PROXY_NAME_ATTRIBUTE not in span.attributes
+
+
+# --------------------------------------------------------------------------
+# The production wiring. Every correction above is inert unless these three
+# installation points exist, and each of them was deletable without a single
+# test noticing.
+# --------------------------------------------------------------------------
+
+
+def test_configure_telemetry_installs_the_peer_processor(monkeypatch) -> None:
+    """Deleting this line left all 329 tests passing.
+
+    Every httpx and asyncpg span would then name the proxy, which is the
+    whole failure task 6 exists to prevent.
+    """
+    # Arrange
+    from demo_app import telemetry
+    from demo_app.config import TelemetrySettings
+
+    monkeypatch.setenv("DEMO_TOXIPROXY_HOST", "toxiproxy")
+    telemetry.reset_for_tests()
+    installed: list[Any] = []
+    real_add = TracerProvider.add_span_processor
+
+    def record(self, processor):  # noqa: ANN001 - patched method
+        installed.append(processor)
+        return real_add(self, processor)
+
+    monkeypatch.setattr(TracerProvider, "add_span_processor", record)
+
+    # Act
+    telemetry.configure_telemetry(
+        TelemetrySettings(
+            service_name="orders", otlp_endpoint=None, export_interval_millis=5000
+        )
+    )
+
+    # Assert
+    processors = [p for p in installed if isinstance(p, PeerAttributionProcessor)]
+    assert processors, "no PeerAttributionProcessor was installed"
+    assert processors[0]._endpoints, "the processor was installed with no endpoints"
+    telemetry.reset_for_tests()
+
+
+def test_the_server_instrumentor_is_given_a_hook_that_corrects(monkeypatch) -> None:
+    """Asserting the hook is merely `callable` passed with an empty map."""
+    # Arrange
+    from demo_app import entrypoint
+
+    monkeypatch.setenv("DEMO_TOXIPROXY_HOST", "toxiproxy")
+    captured: dict[str, Any] = {}
+
+    class FakeFastAPIInstrumentor:
+        @staticmethod
+        def instrument_app(app, **kwargs):
+            captured.update(kwargs)
+
+    module = type("m", (), {"FastAPIInstrumentor": FakeFastAPIInstrumentor})
+    monkeypatch.setitem(
+        __import__("sys").modules, "opentelemetry.instrumentation.fastapi", module
+    )
+
+    # Act
+    entrypoint.install_server_instrumentor(object())
+
+    # Assert: the hook must actually correct a span, not merely exist.
+    hook = captured.get("server_request_hook")
+    assert callable(hook)
+    span = _server_span("http://toxiproxy:21001/orders", "toxiproxy:21001", 35500)
+    hook(span, {})
+    assert span.attributes["http.url"] == "http://orders:8000/orders"
+
+
+def test_the_redis_hook_is_given_endpoints_that_work(monkeypatch) -> None:
+    """`make_redis_request_hook({})` satisfied the old assertion."""
+    # Arrange
+    from demo_app import entrypoint
+
+    monkeypatch.setenv("DEMO_TOXIPROXY_HOST", "toxiproxy")
+    captured: dict[str, Any] = {}
+
+    class FakeRedisInstrumentor:
+        def instrument(self, **kwargs: Any) -> None:
+            captured.update(kwargs)
+
+    module = type("m", (), {"RedisInstrumentor": FakeRedisInstrumentor})
+    monkeypatch.setitem(
+        __import__("sys").modules, "opentelemetry.instrumentation.redis", module
+    )
+
+    # Act
+    entrypoint.install_client_instrumentors()
+
+    # Assert: the hook corrects a real Redis-shaped span.
+    hook = captured["request_hook"]
+    provider = TracerProvider()
+    force_tracer_provider(provider)
+    with trace_api.get_tracer("test").start_as_current_span("redis") as span:
+        span.set_attribute("net.peer.name", "toxiproxy")
+        span.set_attribute("net.peer.port", 21004)
+        hook(span, None, (), {})
+        assert span.attributes["net.peer.name"] == "demo-redis"

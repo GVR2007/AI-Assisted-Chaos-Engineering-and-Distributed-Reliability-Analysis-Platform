@@ -33,10 +33,17 @@ from .config import optional
 from .policies import POLICIES_BY_NAME
 
 # The Toxiproxy container's DNS name inside the compose network, and the
-# variable that carries it. Unset or empty means no proxies are in the path:
-# the services then address their dependencies directly and nothing rewrites
-# a span. That is what makes "with and without proxies" a testable pair
-# rather than two code paths that only exist one at a time.
+# variable that carries it. Unset means the endpoint map is empty and
+# nothing rewrites a span, which is the unproxied path the tests compare
+# against.
+#
+# It is NOT an off switch for the running stack, and an earlier comment here
+# claimed it was. Compose substitutes ${VAR:-toxiproxy} on an *empty* value
+# as well as an unset one, and the per-service addresses below it are
+# literals, so emptying this in .env leaves every service dialling the proxy
+# with the correction turned off -- which produces exactly the toxiproxy-as-a-
+# service topology this module exists to prevent. To run the demo unproxied,
+# point the dependency addresses back at the real containers.
 TOXIPROXY_HOST_ENV = "DEMO_TOXIPROXY_HOST"
 DEFAULT_TOXIPROXY_HOST = "toxiproxy"
 

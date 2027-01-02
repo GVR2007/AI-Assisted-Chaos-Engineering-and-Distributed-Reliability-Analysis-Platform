@@ -35,8 +35,12 @@ x-demo-redis: &demo-redis
   DEMO_REDIS_PASSWORD: ${DEMO_REDIS_PASSWORD:-demo_redis_local_placeholder}
 
 # Tells a service which host its proxies are on, so it can attribute a span
-# to the peer behind one instead of to the proxy. Empty disables both the
-# rewriting and, with the per-service ports below, the proxies themselves.
+# to the peer behind one instead of to the proxy.
+#
+# Emptying this does NOT take the proxies out of the path. ${VAR:-default}
+# substitutes on an empty value too, and the per-service addresses below are
+# literals, so an empty value only turns the correction off and leaves the
+# traffic proxied -- the worst of both.
 x-toxiproxy: &toxiproxy-host
   DEMO_TOXIPROXY_HOST: ${DEMO_TOXIPROXY_HOST:-toxiproxy}
 

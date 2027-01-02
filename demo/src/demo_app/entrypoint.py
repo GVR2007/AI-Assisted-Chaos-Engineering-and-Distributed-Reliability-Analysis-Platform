@@ -14,7 +14,7 @@ from fastapi import FastAPI
 
 from . import wiring
 from .config import ServiceSettings, load_settings, required
-from .peer_attribution import make_redis_request_hook
+from .peer_attribution import make_redis_request_hook, make_server_request_hook
 from .services import gateway, inventory, orders, payments
 from .telemetry import configure_telemetry
 from .topology import proxy_endpoints
@@ -69,10 +69,18 @@ def install_client_instrumentors() -> None:
 
 
 def install_server_instrumentor(app: FastAPI) -> None:
-    """Continue the caller's trace instead of starting a new one."""
+    """Continue the caller's trace instead of starting a new one.
+
+    The server hook is given for the same reason Redis has one: the ASGI
+    instrumentation sets its attributes and only then calls the hook, so a
+    correction made earlier would be overwritten. Without it a request that
+    arrived through a proxy leaves a server span naming the proxy.
+    """
     from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 
-    FastAPIInstrumentor.instrument_app(app)
+    FastAPIInstrumentor.instrument_app(
+        app, server_request_hook=make_server_request_hook(proxy_endpoints())
+    )
 
 
 def build_app(service_name: str) -> FastAPI:
