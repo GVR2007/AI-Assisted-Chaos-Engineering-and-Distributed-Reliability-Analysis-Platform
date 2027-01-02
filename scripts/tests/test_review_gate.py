@@ -373,3 +373,71 @@ def test_a_gh_failure_is_reported_not_crashed(monkeypatch, capsys) -> None:
 def test_acceptance_text_is_extracted_or_empty() -> None:
     assert review_gate._acceptance("## Acceptance\n\nIt works.\n") == "It works."
     assert review_gate._acceptance("## Description\n\nNothing else.\n") == ""
+
+
+# --------------------------------------------------------------------------
+# Telling a fixture from a key. The gate's own first false positive: it
+# raised a CRITICAL on a test that exists to prove credentials do not leak.
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        '+secret = "not-a-real-credential-0a1b2c"',
+        '+api_key = "placeholder-value-here"',
+        '+password: "replace-me-with-a-real-one"',
+        '+token = "example-token-do-not-use"',
+        '+DEMO_REDIS_PASSWORD = "demo_redis_local_placeholder"',
+    ],
+)
+def test_a_value_that_says_it_is_not_a_secret_does_not_block(line: str) -> None:
+    """Reported, so a person still reads it -- but it does not stop a merge.
+
+    A gate that flags the security tests hardest is one people wave through.
+    """
+    findings = review_gate.check_diff(
+        [{"path": "src/a.py"}, {"path": "tests/t.py"}], line
+    )
+
+    assert CRITICAL not in severities(findings), findings
+    assert any(f.check == "secrets" and f.severity == "LOW" for f in findings), findings
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        '+api_key = "sk-liveKeyMaterial9876"',
+        '+password = "hunter2hunter2hunter2"',
+        '+DATABASE_TOKEN: "aVeryRealLookingValue123"',
+    ],
+)
+def test_a_credential_that_does_not_excuse_itself_still_blocks(line: str) -> None:
+    """The narrowing must not have opened the door it was guarding."""
+    findings = review_gate.check_diff(
+        [{"path": "src/a.py"}, {"path": "tests/t.py"}], line
+    )
+
+    assert CRITICAL in severities(findings), findings
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "+-----BEGIN RSA PRIVATE KEY-----  # example",
+        '+token = "ghp_abcdefghijklmnopqrstuvwxyz0123"  # placeholder',
+        '+aws = "AKIAIOSFODNN7EXAMPLE"',
+    ],
+)
+def test_a_high_entropy_shape_is_never_excused(line: str) -> None:
+    """Calling a private key an example does not make it one.
+
+    These shapes are never a plausible fixture, so the placeholder
+    allowance deliberately does not reach them -- note the last case
+    contains the literal word EXAMPLE and still blocks.
+    """
+    findings = review_gate.check_diff(
+        [{"path": "src/a.py"}, {"path": "tests/t.py"}], line
+    )
+
+    assert CRITICAL in severities(findings), findings

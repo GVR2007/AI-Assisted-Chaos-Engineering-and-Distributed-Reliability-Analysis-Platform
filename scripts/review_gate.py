@@ -48,11 +48,34 @@ TEST_PATH = re.compile(r"(^|/)(tests?|__tests__)/|(^|/)test_[^/]+\.py$|\.(test|s
 # Added lines that look like a credential. Deliberately noisy: a false
 # positive costs a glance, a missed key costs a rotation.
 SECRET_PATTERNS = (
-    re.compile(r"""(?i)\b(api[_-]?key|secret|passwd|password|token)\b\s*[:=]\s*['"][^'"]{8,}['"]"""),
+    re.compile(
+        r"""(?i)[\w.-]*?(api[_-]?key|secret|passwd|password|token)\s*[:=]\s*['"][^'"]{8,}['"]"""
+    ),
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     re.compile(r"(?i)\bgh[pousr]_[A-Za-z0-9]{20,}"),
     re.compile(r"(?i)\bAKIA[0-9A-Z]{16}\b"),
 )
+
+# Values that announce they are not real. A credential scanner that cannot
+# tell a fixture from a key flags the security tests hardest -- this gate's
+# first run raised a CRITICAL on `secret = "not-a-real-credential-0a1b2c"`,
+# which lives inside a test proving credentials do *not* reach the graph.
+# A gate that cries wolf on the tests written to prevent leaks is a gate
+# people learn to wave through.
+#
+# Deliberately narrow: only a value that says so in its own text. A real key
+# never reads "placeholder", and a leaked one will not be excused by this.
+# The high-entropy patterns above (private keys, gh*_ tokens, AKIA) are NOT
+# excused, whatever they are called, because those shapes are never a
+# plausible fixture.
+OBVIOUSLY_NOT_A_SECRET = re.compile(
+    r"(?i)(not[-_]a[-_]real|placeholder|example|dummy|fake|redacted"
+    r"|replace[-_]?me|change[-_]?me|your[-_]|xxx+|\bTODO\b)"
+)
+#: The keyword rule, which a self-describing placeholder may excuse.
+KEYWORD_PATTERN = SECRET_PATTERNS[0]
+#: The shapes it may not: these are never a plausible fixture.
+UNEXCUSABLE_PATTERNS = SECRET_PATTERNS[1:]
 
 EXIT_OK = 0
 EXIT_BLOCKED = 1
@@ -236,14 +259,50 @@ def check_diff(files: list[dict[str, Any]], diff: str) -> list[Finding]:
             )
         )
 
-    added = [line[1:] for line in diff.splitlines() if line.startswith("+") and not line.startswith("+++")]
+    added = [
+        line[1:]
+        for line in diff.splitlines()
+        if line.startswith("+") and not line.startswith("+++")
+    ]
     for line in added:
-        for pattern in SECRET_PATTERNS:
-            if pattern.search(line):
-                findings.append(
-                    Finding(CRITICAL, "secrets", f"an added line looks like a credential: {line.strip()[:80]}")
-                )
-                break
+        findings.extend(_secret_findings(line))
+
+    return findings
+
+
+def _secret_findings(line: str) -> list[Finding]:
+    """What one added line says about itself.
+
+    The unexcusable shapes are judged first and on their own. Checking the
+    generic keyword rule first let `token = "ghp_..."  # placeholder` be
+    waved through as a fixture before the gh-token rule was ever reached.
+    """
+    if any(pattern.search(line) for pattern in UNEXCUSABLE_PATTERNS):
+        return [
+            Finding(
+                CRITICAL,
+                "secrets",
+                f"an added line looks like a credential: {line.strip()[:80]}",
+            )
+        ]
+    if not KEYWORD_PATTERN.search(line):
+        return []
+    if OBVIOUSLY_NOT_A_SECRET.search(line):
+        return [
+            Finding(
+                LOW,
+                "secrets",
+                "a line names a credential but its value says it is not one;"
+                f" read it anyway: {line.strip()[:80]}",
+            )
+        ]
+    return [
+        Finding(
+            CRITICAL,
+            "secrets",
+            f"an added line looks like a credential: {line.strip()[:80]}",
+        )
+    ]
 
     return findings
 
