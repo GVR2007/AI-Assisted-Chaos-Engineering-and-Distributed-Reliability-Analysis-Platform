@@ -12,7 +12,15 @@ import os
 from dataclasses import dataclass
 from urllib.parse import quote
 
-SERVICE_NAMES: tuple[str, ...] = ("gateway", "orders", "inventory", "payments")
+#: The services one image can be started as. "traffic" is the load
+#: generator: it calls the gateway and needs no database or cache.
+SERVICE_NAMES: tuple[str, ...] = (
+    "gateway",
+    "orders",
+    "inventory",
+    "payments",
+    "traffic",
+)
 
 PAYMENTS_STREAM = "demo.payments.requests"
 PAYMENTS_GROUP = "payments-workers"
@@ -115,6 +123,7 @@ class ServiceSettings:
     redis_url: str | None = None
     orders_base_url: str | None = None
     inventory_base_url: str | None = None
+    gateway_base_url: str | None = None
 
 
 def _credential(value: str) -> str:
@@ -187,6 +196,15 @@ def load_settings(
             telemetry=telemetry,
             postgres_dsn=_postgres_dsn(environ),
             redis_url=_redis_url(environ),
+        )
+    if service_name == "traffic":
+        # No database and no cache: it drives the gateway and nothing else,
+        # so asking it for credentials it cannot use would be one more thing
+        # to misconfigure.
+        return ServiceSettings(
+            service_name=service_name,
+            telemetry=telemetry,
+            gateway_base_url=required("DEMO_GATEWAY_URL", environ),
         )
     return ServiceSettings(
         service_name=service_name,

@@ -36,11 +36,18 @@ def _payments(settings: ServiceSettings) -> FastAPI:
     return payments.create_app(wiring.build_payments_deps(settings))
 
 
+def _traffic(settings: ServiceSettings) -> FastAPI:
+    from .traffic import create_app as create_traffic_app
+
+    return create_traffic_app(gateway_url=settings.gateway_base_url or "")
+
+
 BUILDERS: dict[str, Builder] = {
     "gateway": _gateway,
     "orders": _orders,
     "inventory": _inventory,
     "payments": _payments,
+    "traffic": _traffic,
 }
 
 
